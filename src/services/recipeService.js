@@ -1,5 +1,6 @@
 const { NotFoundError } = require('../errors');
 const { scaleIngredients } = require('./scaler');
+const { splitSteps } = require('./cookingSteps');
 const { parseId, parseServings, validateRecipeInput, validateIngredientInput } = require('./validation');
 
 const RECIPE_LIST_KEY = 'recipes';
@@ -46,6 +47,19 @@ function createRecipeService({ recipeRepository, cache, limits }) {
     };
   }
 
+  // Cooking mode shows one step at a time, so the method is split into numbered steps.
+  async function getCookingGuide(idParam, servingsParam) {
+    const servings =
+      servingsParam === undefined ? (await findRecipeOrThrow(parseId(idParam))).servings : servingsParam;
+    const scaled = await getScaledRecipe(idParam, servings);
+    return {
+      name: scaled.name,
+      servings: scaled.servings,
+      ingredients: scaled.ingredients,
+      steps: splitSteps(scaled.instructions),
+    };
+  }
+
   async function addIngredient(idParam, body) {
     const recipeId = parseId(idParam);
     const input = validateIngredientInput(body);
@@ -53,7 +67,7 @@ function createRecipeService({ recipeRepository, cache, limits }) {
     return recipeRepository.addIngredient(recipeId, input);
   }
 
-  return { listRecipes, addRecipe, getScaledRecipe, addIngredient };
+  return { listRecipes, addRecipe, getScaledRecipe, getCookingGuide, addIngredient };
 }
 
 module.exports = { createRecipeService };

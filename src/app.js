@@ -7,6 +7,8 @@ const { createAccountService } = require('./services/accountService');
 const { createGroceryService } = require('./services/groceryService');
 const { createRewardsService } = require('./services/rewardsService');
 const { createCommunityService } = require('./services/communityService');
+const { createUploadService } = require('./services/uploadService');
+const { createDiskStorage } = require('./storage/diskStorage');
 const { createChecklistService } = require('./services/checklistService');
 const { createChecklistRepository } = require('./repositories/checklistRepository');
 const { createRecipeRepository } = require('./repositories/recipeRepository');
@@ -19,6 +21,7 @@ const { createGroceryRouter } = require('./routes/groceryRoutes');
 const { createCookRouter } = require('./routes/cookRoutes');
 const { createCommunityRouter } = require('./routes/communityRoutes');
 const { createChecklistRouter } = require('./routes/checklistRoutes');
+const { createUploadRouter } = require('./routes/uploadRoutes');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -29,6 +32,7 @@ function createApp({
   logger = console,
   cache = new TtlCache({ ttlMs: config.cacheTtlMs }),
   clock = () => new Date(),
+  storage = createDiskStorage(config.uploadDir),
 }) {
   const recipeRepository = createRecipeRepository(db);
   const authService = createAuthService(config);
@@ -59,10 +63,12 @@ function createApp({
     checklistRepository: createChecklistRepository(db),
     limits: config.limits,
   });
+  const uploadService = createUploadService({ storage });
 
   const app = express();
   app.use(express.json());
   app.use(express.static(PUBLIC_DIR));
+  app.use('/uploads', express.static(config.uploadDir));
 
   app.use(createHealthRouter({ db, logger }));
   app.use(createRecipeRouter({ recipeService, adminKey: config.adminKey }));
@@ -71,6 +77,7 @@ function createApp({
   app.use(createCookRouter({ rewardsService, authService }));
   app.use(createCommunityRouter({ communityService, authService }));
   app.use(createChecklistRouter({ checklistService, authService }));
+  app.use(createUploadRouter({ uploadService, authService, maxBytes: config.limits.maxUploadBytes }));
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));

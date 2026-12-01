@@ -106,9 +106,15 @@ function validateMealPlan(body, limits) {
   });
 }
 
+// Links returned by POST /uploads look like /uploads/<uuid>.png
+const UPLOADED_PHOTO_PATH = /^\/uploads\/[\w-]+\.(png|jpg|webp)$/;
+
 function parsePhotoUrl(photoUrl) {
   if (photoUrl === undefined || photoUrl === null || photoUrl === '') {
     return null;
+  }
+  if (typeof photoUrl === 'string' && UPLOADED_PHOTO_PATH.test(photoUrl)) {
+    return photoUrl;
   }
   let url;
   try {

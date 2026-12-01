@@ -1,3 +1,4 @@
+const path = require('path');
 const { ConfigError } = require('./errors');
 
 const REQUIRED_KEYS = ['DATABASE_URL', 'ADMIN_KEY', 'JWT_SECRET'];
@@ -7,6 +8,7 @@ const DEFAULTS = Object.freeze({
   cacheTtlMs: 60 * 1000,
   bcryptRounds: 10,
   tokenExpiry: '7d',
+  uploadDir: path.join(__dirname, '..', 'uploads'),
 });
 
 // bcrypt below 4 rounds is refused by the library; above 15 makes login too slow.
@@ -19,6 +21,7 @@ const LIMITS = Object.freeze({
   maxRecipeNameLength: 120,
   amountDecimals: 2,
   maxGroceryMeals: 14,
+  maxUploadBytes: 2 * 1024 * 1024,
   maxChecklistItems: 100,
   maxChecklistItemLength: 120,
   leaderboardSize: 10,
@@ -74,6 +77,7 @@ function loadConfig(env = process.env) {
     cacheTtlMs: readInteger(env, 'CACHE_TTL_MS', DEFAULTS.cacheTtlMs, positive),
     bcryptRounds: readInteger(env, 'BCRYPT_ROUNDS', DEFAULTS.bcryptRounds, BCRYPT_ROUNDS_RANGE),
     tokenExpiry: env.TOKEN_EXPIRY || DEFAULTS.tokenExpiry,
+    uploadDir: env.UPLOAD_DIR || DEFAULTS.uploadDir,
     limits: LIMITS,
     rewards: REWARDS,
     challenges: CHALLENGES,

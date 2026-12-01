@@ -13,10 +13,10 @@ function silentLogger() {
   return { error: jest.fn(), info: jest.fn() };
 }
 
-function buildTestApp({ db = createTestPool(), env = {} } = {}) {
+function buildTestApp({ db = createTestPool(), env = {}, clock } = {}) {
   const config = loadConfig({ ...TEST_ENV, ...env });
   const logger = silentLogger();
-  const app = createApp({ db, config, logger });
+  const app = createApp({ db, config, logger, clock });
   return { app, db, config, logger };
 }
 

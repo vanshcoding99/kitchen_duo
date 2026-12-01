@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs lint and the unit tests before code is pushed, so a broken build is caught
+# on this machine before the CI pipeline sees it. Turn it on with: npm run hooks
+if [ ! -d node_modules ]; then
+  echo "pre-push: node_modules is missing, so local checks are skipped. Run npm install."
+  exit 0
+fi
+npm run lint && npm test -- --silent

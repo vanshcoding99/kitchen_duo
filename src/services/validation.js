@@ -155,6 +155,8 @@ function validateLogin(body) {
 }
 
 module.exports = {
+  requireObject,
+  isBlank,
   parseId,
   parseServings,
   validateRecipeInput,

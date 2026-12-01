@@ -7,6 +7,8 @@ const { createAccountService } = require('./services/accountService');
 const { createGroceryService } = require('./services/groceryService');
 const { createRewardsService } = require('./services/rewardsService');
 const { createCommunityService } = require('./services/communityService');
+const { createChecklistService } = require('./services/checklistService');
+const { createChecklistRepository } = require('./repositories/checklistRepository');
 const { createRecipeRepository } = require('./repositories/recipeRepository');
 const { createUserRepository } = require('./repositories/userRepository');
 const { createCookRepository } = require('./repositories/cookRepository');
@@ -16,6 +18,7 @@ const { createAccountRouter } = require('./routes/accountRoutes');
 const { createGroceryRouter } = require('./routes/groceryRoutes');
 const { createCookRouter } = require('./routes/cookRoutes');
 const { createCommunityRouter } = require('./routes/communityRoutes');
+const { createChecklistRouter } = require('./routes/checklistRoutes');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -52,6 +55,10 @@ function createApp({
     leaderboardSize: config.limits.leaderboardSize,
     clock,
   });
+  const checklistService = createChecklistService({
+    checklistRepository: createChecklistRepository(db),
+    limits: config.limits,
+  });
 
   const app = express();
   app.use(express.json());
@@ -63,6 +70,7 @@ function createApp({
   app.use(createGroceryRouter({ groceryService }));
   app.use(createCookRouter({ rewardsService, authService }));
   app.use(createCommunityRouter({ communityService, authService }));
+  app.use(createChecklistRouter({ checklistService, authService }));
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));

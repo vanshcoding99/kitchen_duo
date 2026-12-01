@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - Kitchen Duo</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Recipes</a>
+    <a href="cook.html">Cooking mode</a>
+    <a href="community.html">Community</a>
+    <a href="checklist.html">Checklist</a>
+    <a href="admin.html" aria-current="page">Admin</a>
+  </nav>
+  <h1>Admin</h1>
+  <p class="sub">Add recipes and see how much is in the app. Needs the admin key.</p>
+
+  <label for="key">Admin key</label>
+  <input id="key" type="password" autocomplete="off">
+  <button id="load-stats">Show totals</button>
+  <p id="stats-message"></p>
+  <table id="stats" hidden>
+    <tbody></tbody>
+  </table>
+
+  <section>
+    <h2>Add a recipe</h2>
+    <form id="recipe-form">
+      <label for="name">Name</label>
+      <input id="name" required maxlength="120">
+      <label for="servings">Servings</label>
+      <input id="servings" type="number" min="1" value="4">
+      <label for="ingredients">Ingredients</label>
+      <textarea id="ingredients" rows="5" placeholder="One per line: item, amount, unit&#10;paneer, 400, g&#10;onion, 1&#10;salt"></textarea>
+      <label for="instructions">Method</label>
+      <textarea id="instructions" rows="5" placeholder="One step per line"></textarea>
+      <button type="submit">Save recipe</button>
+    </form>
+    <p id="recipe-message"></p>
+  </section>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

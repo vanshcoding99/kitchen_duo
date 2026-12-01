@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cooking mode - Kitchen Duo</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Recipes</a>
+    <a href="cook.html" aria-current="page">Cooking mode</a>
+    <a href="community.html">Community</a>
+    <a href="checklist.html">Checklist</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+  <h1>Cooking mode</h1>
+  <p class="sub">One step at a time, with your hands free for the pan.</p>
+
+  <div id="picker">
+    <label for="recipe">Recipe</label>
+    <select id="recipe"></select>
+    <label for="servings">Servings</label>
+    <input id="servings" type="number" min="1" value="4">
+    <button id="start">Start cooking</button>
+  </div>
+  <p id="message"></p>
+
+  <div id="guide" hidden>
+    <h2 id="title"></h2>
+    <details open>
+      <summary>Ingredients</summary>
+      <ul id="ingredients" class="check-list"></ul>
+    </details>
+    <div class="card">
+      <p class="muted" id="progress-text"></p>
+      <div class="bar"><div id="progress-bar"></div></div>
+      <p class="step" id="step"></p>
+      <div class="row">
+        <button id="previous" class="secondary">Back</button>
+        <button id="next">Next step</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="cook.js"></script>
+</body>
+</html>

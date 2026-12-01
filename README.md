@@ -14,7 +14,7 @@ It started with a simple request from someone close to me who wanted a better wa
 
 ## Where it stands today
 
-The backend is live and talking to a real database. You can search recipes, scale any recipe to the number of people you are feeding, plan a few meals and turn them into one grocery list, create an account, and log the dishes you cook to earn points.
+The backend is live and talking to a real database. You can search recipes, scale any recipe to the number of people you are feeding, plan a few meals and turn them into one grocery list, create an account, log the dishes you cook to earn points, keep a cooking streak, take on a weekly challenge, climb the leaderboard, follow a recipe step by step in cooking mode, and share a shopping checklist with someone else. There is also a small admin page for adding recipes.
 
 ## How it works
 
@@ -31,9 +31,10 @@ index.js              starts the server
 src/config.js         reads and checks settings from .env
 src/app.js            puts the app together
 src/routes/           HTTP only: read the request, send the response
-src/services/         the rules: scaling, grocery lists, points, validation
+src/services/         the rules: scaling, grocery lists, points, streaks, challenges, validation
 src/repositories/     all the SQL lives here
 src/middleware/       admin key, login check, error handler
+src/storage/          where uploaded photos are saved
 public/               the web page
 db/schema.sql         the database tables
 tests/                unit and API tests
@@ -57,6 +58,20 @@ Errors always come back as JSON in the shape `{ "error": "message" }`.
 | GET | `/me` | logged in | Who you are |
 | POST | `/cooks` | logged in | Logs a dish you cooked and awards points |
 | GET | `/me/points` | logged in | Your total points and level |
+| GET | `/me/streak` | logged in | Your current and longest cooking streak, in days |
+| GET | `/challenges/current` | logged in | This week's challenge and your progress |
+| GET | `/leaderboard` | anyone | Top cooks by points, with emails hidden |
+| GET | `/recipes/:id/cook?servings=6` | anyone | A recipe as numbered steps, for cooking mode |
+| POST | `/uploads` | logged in | Uploads a PNG, JPEG or WebP photo (up to 2 MB) and returns its link |
+| POST | `/checklists` | logged in | Starts a shared shopping checklist and returns its share code |
+| GET | `/checklists/:code` | anyone with the code | Reads a checklist |
+| POST | `/checklists/:code/items` | anyone with the code | Adds an item |
+| PATCH | `/checklists/:code/items/:itemId` | anyone with the code | Ticks or unticks an item |
+| GET | `/admin/stats` | admin key | Totals of recipes, ingredients, users, cooks and checklists |
+
+Repeated wrong passwords lock an email out of `/login` for 15 minutes after 5 failures (HTTP 429).
+
+Pages: `index.html` (recipes and grocery list), `cook.html` (cooking mode), `community.html` (log in, points, streak, challenge, leaderboard, photo upload), `checklist.html` and `admin.html`.
 
 Adding a recipe (admin routes need the `x-api-key` header):
 
@@ -128,8 +143,8 @@ My first database connection took about an hour and a half to fix. The code was 
 
 ## What's next
 
-1. Photo uploads straight from the phone, instead of pasting a photo link
-2. Shared plans, so two people can plan the same week together
+1. Keep uploaded photos in cloud storage, because free hosting wipes the server disk on every deploy
+2. Shared meal plans, not just shared shopping checklists
 3. Converting units in the grocery list, so cups and millilitres can be added up
 
 ## About me

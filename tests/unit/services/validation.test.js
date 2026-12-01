@@ -3,6 +3,7 @@ const {
   parseServings,
   validateRecipeInput,
   validateIngredientInput,
+  validateMealPlan,
   validateRegistration,
   validateLogin,
   normalizeEmail,
@@ -150,8 +151,6 @@ describe('validateLogin', () => {
 });
 
 describe('validateMealPlan', () => {
-  const { validateMealPlan } = require('../../../src/services/validation');
-
   test('returns recipe ids and servings as numbers', () => {
     expect(validateMealPlan({ meals: [{ recipeId: '3', servings: '4' }] }, LIMITS)).toEqual([
       { recipeId: 3, servings: 4 },

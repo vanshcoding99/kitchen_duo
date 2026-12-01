@@ -3,7 +3,7 @@ module.exports = {
   roots: ['<rootDir>/tests'],
   collectCoverageFrom: ['src/**/*.js'],
   coverageDirectory: 'coverage',
-  coverageReporters: ['text', 'text-summary', 'lcov'],
+  coverageReporters: ['text', 'text-summary', 'lcov', 'json-summary'],
   coverageThreshold: {
     global: {
       statements: 90,

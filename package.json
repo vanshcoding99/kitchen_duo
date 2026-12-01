@@ -4,9 +4,15 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "test": "jest",
+    "demo": "node scripts/demo-server.js",
     "lint": "eslint .",
-    "test:coverage": "jest --coverage"
+    "build": "node scripts/build.js",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "test:ci": "jest --coverage --ci --json --outputFile=reports/test-results.json",
+    "deploy:simulate": "node scripts/deploy-simulation.js",
+    "ci": "npm run lint && npm run build && npm run test:ci && npm run deploy:simulate",
+    "hooks": "git config core.hooksPath .githooks"
   },
   "keywords": [],
   "author": "",

@@ -19,6 +19,8 @@ const LIMITS = Object.freeze({
   maxRecipeNameLength: 120,
   amountDecimals: 2,
   maxGroceryMeals: 14,
+  maxChecklistItems: 100,
+  maxChecklistItemLength: 120,
   leaderboardSize: 10,
   loginMaxFailures: 5,
   loginWindowMs: 15 * 60 * 1000,

@@ -13,6 +13,7 @@
     button { background: #c4501b; color: #fff; border: none; margin-top: 16px; cursor: pointer; }
     ul { padding-left: 20px; line-height: 1.8; }
     .error { color: #b00020; }
+    .steps { white-space: pre-line; }
   </style>
 </head>
 <body>
@@ -30,76 +31,6 @@
 
   <div id="result"></div>
 
-  <script>
-    const recipeSelect = document.getElementById('recipe');
-    const servingsInput = document.getElementById('servings');
-    const result = document.getElementById('result');
-
-    let allRecipes = [];
-const searchInput = document.getElementById('search');
-
-function fillDropdown(list) {
-  recipeSelect.textContent = '';
-  for (const r of list) {
-    const option = document.createElement('option');
-    option.value = r.id;
-    option.textContent = r.name;
-    recipeSelect.appendChild(option);
-  }
-}
-
-async function loadRecipes() {
-  const res = await fetch('/recipes');
-  allRecipes = await res.json();
-  fillDropdown(allRecipes);
-}
-
-searchInput.addEventListener('input', () => {
-  const q = searchInput.value.trim().toLowerCase();
-  fillDropdown(allRecipes.filter((r) => r.name.toLowerCase().includes(q)));
-});
-
-    async function showScaled() {
-      result.className = '';
-      result.textContent = 'Loading...';
-
-      const url = '/recipes/' + recipeSelect.value + '/scaled?servings=' + servingsInput.value;
-      const res = await fetch(url);
-
-      if (!res.ok) {
-        result.className = 'error';
-        result.textContent = 'Something went wrong. Check the servings number.';
-        return;
-      }
-
-      const data = await res.json();
-      result.textContent = '';
-
-      const title = document.createElement('h2');
-      title.textContent = data.name + ' for ' + data.servings + ' servings';
-      result.appendChild(title);
-
-      const list = document.createElement('ul');
-      for (const g of data.ingredients) {
-        const li = document.createElement('li');
-        li.textContent = [g.amount, g.unit, g.item]
-          .filter((x) => x !== null && x !== '')
-          .join(' ');
-        list.appendChild(li);
-      }
-      result.appendChild(list);
-      const how = document.createElement('h3');
-how.textContent = 'Method';
-result.appendChild(how);
-
-const steps = document.createElement('p');
-steps.style.whiteSpace = 'pre-line';
-steps.textContent = data.instructions || 'No instructions yet.';
-result.appendChild(steps);
-    }
-
-    document.getElementById('go').addEventListener('click', showScaled);
-    loadRecipes();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>

@@ -19,6 +19,8 @@ const LIMITS = Object.freeze({
   maxRecipeNameLength: 120,
   amountDecimals: 2,
   maxGroceryMeals: 14,
+  loginMaxFailures: 5,
+  loginWindowMs: 15 * 60 * 1000,
 });
 
 // Ordered from lowest to highest; a cook reaches a level once they have its minPoints.

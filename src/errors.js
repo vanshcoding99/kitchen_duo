@@ -30,6 +30,12 @@ class ConflictError extends AppError {
   }
 }
 
+class TooManyRequestsError extends AppError {
+  constructor(message) {
+    super(message, 429);
+  }
+}
+
 class ConfigError extends Error {
   constructor(message) {
     super(message);
@@ -43,5 +49,6 @@ module.exports = {
   AuthError,
   NotFoundError,
   ConflictError,
+  TooManyRequestsError,
   ConfigError,
 };

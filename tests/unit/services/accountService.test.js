@@ -49,10 +49,9 @@ describe('login', () => {
   test('gives the same error for a wrong password and an unknown email', async () => {
     const { service } = buildService();
     await service.register({ email: 'a@b.com', password: 'password1' });
-    const wrongPassword = service.login({ email: 'a@b.com', password: 'password2' });
-    const unknownEmail = service.login({ email: 'nobody@b.com', password: 'password1' });
-    await expect(wrongPassword).rejects.toThrow(new AuthError('Wrong email or password'));
-    await expect(unknownEmail).rejects.toThrow(new AuthError('Wrong email or password'));
+    const expected = new AuthError('Wrong email or password');
+    await expect(service.login({ email: 'a@b.com', password: 'password2' })).rejects.toThrow(expected);
+    await expect(service.login({ email: 'nobody@b.com', password: 'password1' })).rejects.toThrow(expected);
   });
 
   test('rejects a missing password', async () => {

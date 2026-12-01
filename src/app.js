@@ -6,6 +6,7 @@ const { createRecipeService } = require('./services/recipeService');
 const { createAccountService } = require('./services/accountService');
 const { createGroceryService } = require('./services/groceryService');
 const { createRewardsService } = require('./services/rewardsService');
+const { createCommunityService } = require('./services/communityService');
 const { createRecipeRepository } = require('./repositories/recipeRepository');
 const { createUserRepository } = require('./repositories/userRepository');
 const { createCookRepository } = require('./repositories/cookRepository');
@@ -14,11 +15,18 @@ const { createRecipeRouter } = require('./routes/recipeRoutes');
 const { createAccountRouter } = require('./routes/accountRoutes');
 const { createGroceryRouter } = require('./routes/groceryRoutes');
 const { createCookRouter } = require('./routes/cookRoutes');
+const { createCommunityRouter } = require('./routes/communityRoutes');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-function createApp({ db, config, logger = console, cache = new TtlCache({ ttlMs: config.cacheTtlMs }) }) {
+function createApp({
+  db,
+  config,
+  logger = console,
+  cache = new TtlCache({ ttlMs: config.cacheTtlMs }),
+  clock = () => new Date(),
+}) {
   const recipeRepository = createRecipeRepository(db);
   const authService = createAuthService(config);
   const recipeService = createRecipeService({
@@ -32,10 +40,17 @@ function createApp({ db, config, logger = console, cache = new TtlCache({ ttlMs:
     limits: config.limits,
   });
   const groceryService = createGroceryService({ recipeService, limits: config.limits });
+  const cookRepository = createCookRepository(db);
   const rewardsService = createRewardsService({
-    cookRepository: createCookRepository(db),
+    cookRepository,
     recipeRepository,
     rewards: config.rewards,
+  });
+  const communityService = createCommunityService({
+    cookRepository,
+    challenges: config.challenges,
+    leaderboardSize: config.limits.leaderboardSize,
+    clock,
   });
 
   const app = express();
@@ -47,6 +62,7 @@ function createApp({ db, config, logger = console, cache = new TtlCache({ ttlMs:
   app.use(createAccountRouter({ accountService, authService }));
   app.use(createGroceryRouter({ groceryService }));
   app.use(createCookRouter({ rewardsService, authService }));
+  app.use(createCommunityRouter({ communityService, authService }));
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));

@@ -19,6 +19,7 @@ const LIMITS = Object.freeze({
   maxRecipeNameLength: 120,
   amountDecimals: 2,
   maxGroceryMeals: 14,
+  leaderboardSize: 10,
   loginMaxFailures: 5,
   loginWindowMs: 15 * 60 * 1000,
 });
@@ -33,6 +34,14 @@ const REWARDS = Object.freeze({
     Object.freeze({ name: 'Head Chef', minPoints: 300 }),
   ]),
 });
+
+// One challenge is active each week; the list repeats once every challenge has had a turn.
+const CHALLENGES = Object.freeze([
+  Object.freeze({ id: 'cook-3', title: 'Cook 3 meals this week', type: 'cooks', target: 3 }),
+  Object.freeze({ id: 'new-2', title: 'Try 2 different dishes this week', type: 'distinctDishes', target: 2 }),
+  Object.freeze({ id: 'points-50', title: 'Earn 50 points this week', type: 'points', target: 50 }),
+  Object.freeze({ id: 'cook-5', title: 'Cook 5 meals this week', type: 'cooks', target: 5 }),
+]);
 
 function readInteger(env, key, fallback, range) {
   const raw = env[key];
@@ -65,7 +74,8 @@ function loadConfig(env = process.env) {
     tokenExpiry: env.TOKEN_EXPIRY || DEFAULTS.tokenExpiry,
     limits: LIMITS,
     rewards: REWARDS,
+    challenges: CHALLENGES,
   });
 }
 
-module.exports = { loadConfig, LIMITS, REWARDS };
+module.exports = { loadConfig, LIMITS, REWARDS, CHALLENGES };

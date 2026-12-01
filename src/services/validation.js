@@ -106,6 +106,28 @@ function validateMealPlan(body, limits) {
   });
 }
 
+function parsePhotoUrl(photoUrl) {
+  if (photoUrl === undefined || photoUrl === null || photoUrl === '') {
+    return null;
+  }
+  let url;
+  try {
+    url = new URL(photoUrl);
+  } catch {
+    url = null;
+  }
+  const isWebLink = url !== null && (url.protocol === 'http:' || url.protocol === 'https:');
+  if (!isWebLink) {
+    throw new ValidationError('Photo link must start with http:// or https://');
+  }
+  return url.href;
+}
+
+function validateCookInput(body) {
+  const { recipeId, photoUrl } = requireObject(body);
+  return { recipeId: parseId(recipeId, 'recipeId'), photoUrl: parsePhotoUrl(photoUrl) };
+}
+
 function normalizeEmail(email) {
   return email.trim().toLowerCase();
 }
@@ -138,6 +160,7 @@ module.exports = {
   validateRecipeInput,
   validateIngredientInput,
   validateMealPlan,
+  validateCookInput,
   validateRegistration,
   validateLogin,
   normalizeEmail,

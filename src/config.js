@@ -21,6 +21,17 @@ const LIMITS = Object.freeze({
   maxGroceryMeals: 14,
 });
 
+// Ordered from lowest to highest; a cook reaches a level once they have its minPoints.
+const REWARDS = Object.freeze({
+  pointRules: Object.freeze({ basePoints: 10, photoBonus: 5, newDishBonus: 5 }),
+  levels: Object.freeze([
+    Object.freeze({ name: 'Beginner', minPoints: 0 }),
+    Object.freeze({ name: 'Home Cook', minPoints: 50 }),
+    Object.freeze({ name: 'Sous Chef', minPoints: 150 }),
+    Object.freeze({ name: 'Head Chef', minPoints: 300 }),
+  ]),
+});
+
 function readInteger(env, key, fallback, range) {
   const raw = env[key];
   if (raw === undefined || raw === '') {
@@ -51,7 +62,8 @@ function loadConfig(env = process.env) {
     bcryptRounds: readInteger(env, 'BCRYPT_ROUNDS', DEFAULTS.bcryptRounds, BCRYPT_ROUNDS_RANGE),
     tokenExpiry: env.TOKEN_EXPIRY || DEFAULTS.tokenExpiry,
     limits: LIMITS,
+    rewards: REWARDS,
   });
 }
 
-module.exports = { loadConfig, LIMITS };
+module.exports = { loadConfig, LIMITS, REWARDS };

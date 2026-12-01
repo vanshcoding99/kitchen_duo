@@ -5,20 +5,24 @@ const { createAuthService } = require('./services/authService');
 const { createRecipeService } = require('./services/recipeService');
 const { createAccountService } = require('./services/accountService');
 const { createGroceryService } = require('./services/groceryService');
+const { createRewardsService } = require('./services/rewardsService');
 const { createRecipeRepository } = require('./repositories/recipeRepository');
 const { createUserRepository } = require('./repositories/userRepository');
+const { createCookRepository } = require('./repositories/cookRepository');
 const { createHealthRouter } = require('./routes/healthRoutes');
 const { createRecipeRouter } = require('./routes/recipeRoutes');
 const { createAccountRouter } = require('./routes/accountRoutes');
 const { createGroceryRouter } = require('./routes/groceryRoutes');
+const { createCookRouter } = require('./routes/cookRoutes');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
 function createApp({ db, config, logger = console, cache = new TtlCache({ ttlMs: config.cacheTtlMs }) }) {
+  const recipeRepository = createRecipeRepository(db);
   const authService = createAuthService(config);
   const recipeService = createRecipeService({
-    recipeRepository: createRecipeRepository(db),
+    recipeRepository,
     cache,
     limits: config.limits,
   });
@@ -28,6 +32,11 @@ function createApp({ db, config, logger = console, cache = new TtlCache({ ttlMs:
     limits: config.limits,
   });
   const groceryService = createGroceryService({ recipeService, limits: config.limits });
+  const rewardsService = createRewardsService({
+    cookRepository: createCookRepository(db),
+    recipeRepository,
+    rewards: config.rewards,
+  });
 
   const app = express();
   app.use(express.json());
@@ -37,6 +46,7 @@ function createApp({ db, config, logger = console, cache = new TtlCache({ ttlMs:
   app.use(createRecipeRouter({ recipeService, adminKey: config.adminKey }));
   app.use(createAccountRouter({ accountService, authService }));
   app.use(createGroceryRouter({ groceryService }));
+  app.use(createCookRouter({ rewardsService, authService }));
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));

@@ -40,4 +40,12 @@ describe('database schema', () => {
     const left = await pool.query('SELECT * FROM ingredients');
     expect(left.rows).toHaveLength(0);
   });
+
+  test('rejects a cook with negative points', async () => {
+    await pool.query('INSERT INTO recipes (name) VALUES ($1)', ['Chai']);
+    await pool.query('INSERT INTO users (email, password_hash) VALUES ($1, $2)', ['a@b.com', 'hash']);
+    await expect(
+      pool.query('INSERT INTO cooks (user_id, recipe_id, points) VALUES (1, 1, -5)')
+    ).rejects.toThrow();
+  });
 });

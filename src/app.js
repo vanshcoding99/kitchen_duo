@@ -7,6 +7,7 @@ const { createAccountService } = require('./services/accountService');
 const { createGroceryService } = require('./services/groceryService');
 const { createRewardsService } = require('./services/rewardsService');
 const { createCommunityService } = require('./services/communityService');
+const { createStatsRepository } = require('./repositories/statsRepository');
 const { createUploadService } = require('./services/uploadService');
 const { createDiskStorage } = require('./storage/diskStorage');
 const { createChecklistService } = require('./services/checklistService');
@@ -22,6 +23,7 @@ const { createCookRouter } = require('./routes/cookRoutes');
 const { createCommunityRouter } = require('./routes/communityRoutes');
 const { createChecklistRouter } = require('./routes/checklistRoutes');
 const { createUploadRouter } = require('./routes/uploadRoutes');
+const { createAdminRouter } = require('./routes/adminRoutes');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -77,6 +79,7 @@ function createApp({
   app.use(createCookRouter({ rewardsService, authService }));
   app.use(createCommunityRouter({ communityService, authService }));
   app.use(createChecklistRouter({ checklistService, authService }));
+  app.use(createAdminRouter({ statsRepository: createStatsRepository(db), adminKey: config.adminKey }));
   app.use(createUploadRouter({ uploadService, authService, maxBytes: config.limits.maxUploadBytes }));
 
   app.use(notFoundHandler);

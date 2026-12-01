@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community - Kitchen Duo</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Recipes</a>
+    <a href="cook.html">Cooking mode</a>
+    <a href="community.html" aria-current="page">Community</a>
+    <a href="checklist.html">Checklist</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+  <h1>Community</h1>
+  <p class="sub">Log what you cook, earn points and climb the board.</p>
+
+  <section id="login-box">
+    <h2>Log in</h2>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input id="email" type="email" required autocomplete="email">
+      <label for="password">Password</label>
+      <input id="password" type="password" required minlength="8" autocomplete="current-password">
+      <div class="row">
+        <button type="submit">Log in</button>
+        <button type="button" id="register" class="secondary">Create account</button>
+      </div>
+    </form>
+    <p id="login-message"></p>
+  </section>
+
+  <div id="me" hidden>
+    <section>
+      <div class="row">
+        <div class="card"><div class="muted">Points</div><div class="big" id="points">0</div><div class="muted" id="level"></div></div>
+        <div class="card"><div class="muted">Streak</div><div class="big" id="streak">0</div><div class="muted" id="longest"></div></div>
+      </div>
+      <div class="card">
+        <div class="muted">Weekly challenge</div>
+        <div id="challenge-title"></div>
+        <div class="bar"><div id="challenge-bar"></div></div>
+        <div class="muted" id="challenge-text"></div>
+      </div>
+      <button id="logout" class="secondary">Log out</button>
+    </section>
+
+    <section>
+      <h2>I cooked something</h2>
+      <form id="cook-form">
+        <label for="recipe">Recipe</label>
+        <select id="recipe" required></select>
+        <label for="photo">Photo (optional, PNG, JPEG or WebP, up to 2 MB)</label>
+        <input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
+        <button type="submit">Log cook</button>
+      </form>
+      <p id="cook-message"></p>
+    </section>
+  </div>
+
+  <section>
+    <h2>Leaderboard</h2>
+    <table id="board"><tbody></tbody></table>
+    <p id="board-empty" class="muted" hidden>Nobody has cooked yet. Be the first.</p>
+  </section>
+
+  <script type="module" src="community.js"></script>
+</body>
+</html>

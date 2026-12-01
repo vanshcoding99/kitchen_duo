@@ -14,7 +14,7 @@ It started with a simple request from someone close to me who wanted a better wa
 
 ## Where it stands today
 
-The backend is live and talking to a real database. You can read recipes and add new ones through the API. The recipe scaler, the photo points and the front end are next. I'd rather show you a small thing that works than a big thing that doesn't.
+The backend is live and talking to a real database. You can search recipes, scale any recipe to the number of people you are feeding, plan a few meals and turn them into one grocery list, create an account, and log the dishes you cook to earn points.
 
 ## How it works
 
@@ -24,23 +24,55 @@ Three pieces, like a restaurant:
 * **PostgreSQL on Supabase** is the kitchen, where every recipe is stored.
 * **Render** is the building, and it keeps the whole thing open to the public.
 
-A request goes from the browser to Express to Postgres, and the answer travels back the same way.
+Inside the server the code is split into layers, so each part has one job:
+
+```
+index.js              starts the server
+src/config.js         reads and checks settings from .env
+src/app.js            puts the app together
+src/routes/           HTTP only: read the request, send the response
+src/services/         the rules: scaling, grocery lists, points, validation
+src/repositories/     all the SQL lives here
+src/middleware/       admin key, login check, error handler
+public/               the web page
+db/schema.sql         the database tables
+tests/                unit and API tests
+```
 
 ## Routes
 
-| Method | Route | What it does |
-|---|---|---|
-| GET | `/` | Says the server is alive |
-| GET | `/db-test` | Asks the database for the current time, to prove the connection works |
-| GET | `/recipes` | Returns every recipe |
-| POST | `/recipes` | Adds a new recipe |
+Errors always come back as JSON in the shape `{ "error": "message" }`.
 
-Adding a recipe:
+| Method | Route | Who | What it does |
+|---|---|---|---|
+| GET | `/health` | anyone | Says the server is alive |
+| GET | `/health/db` | anyone | Checks the database answers |
+| GET | `/recipes` | anyone | Every recipe (cached for 60 seconds) |
+| POST | `/recipes` | admin key | Adds a recipe |
+| POST | `/recipes/:id/ingredients` | admin key | Adds an ingredient to a recipe |
+| GET | `/recipes/:id/scaled?servings=6` | anyone | A recipe scaled to that many servings |
+| POST | `/grocery-list` | anyone | One shopping list for several planned meals |
+| POST | `/register` | anyone | Creates an account |
+| POST | `/login` | anyone | Returns a login token |
+| GET | `/me` | logged in | Who you are |
+| POST | `/cooks` | logged in | Logs a dish you cooked and awards points |
+| GET | `/me/points` | logged in | Your total points and level |
+
+Adding a recipe (admin routes need the `x-api-key` header):
 
 ```bash
 curl -X POST https://kitchen-duo.onrender.com/recipes \
   -H "Content-Type: application/json" \
-  -d '{"name":"Dal Tadka","servings":4,"ingredients":"1 cup toor dal, 1 onion, 2 tomatoes, ghee, cumin","instructions":"Boil dal, make tadka, mix."}'
+  -H "x-api-key: YOUR_ADMIN_KEY" \
+  -d '{"name":"Dal Tadka","servings":4,"instructions":"Boil dal, make tadka, mix."}'
+```
+
+Making a grocery list for two meals:
+
+```bash
+curl -X POST https://kitchen-duo.onrender.com/grocery-list \
+  -H "Content-Type: application/json" \
+  -d '{"meals":[{"recipeId":1,"servings":4},{"recipeId":2,"servings":2}]}'
 ```
 
 ## Run it yourself
@@ -51,13 +83,7 @@ cd kitchen-duo
 npm install
 ```
 
-Create a `.env` file with your own Postgres connection string:
-
-```
-DATABASE_URL="your-postgres-connection-string"
-```
-
-Then start it:
+Copy `.env.example` to `.env` and fill in your own values, then create the tables by running `db/schema.sql` in the Supabase SQL editor. Start it with:
 
 ```bash
 npm start
@@ -65,9 +91,36 @@ npm start
 
 It runs at `http://localhost:3000`.
 
+No database? `npm run demo` starts the app with six sample recipes in an in-memory database.
+
+## Tests
+
+The tests use Jest. API tests use Supertest against a real Express app backed by pg-mem, an in-memory Postgres, so they never touch the live database.
+
+```bash
+npm test               # run every test
+npm run test:coverage  # with a coverage report
+```
+
+New features are written test first: the failing test is committed, then the code that makes it pass.
+
+## CI/CD
+
+`.github/workflows/ci.yml` runs on every push:
+
+1. **Build**: install, lint with ESLint, check every file compiles and the app assembles.
+2. **Test**: run all tests with coverage and keep the results as an artifact.
+3. **Deploy (simulated)**: on `main` only, read the test results and, if nothing failed, print what a real deploy would do, ending with "Application would be deployed here. All tests passed."
+
+Run the same pipeline on your own machine with `npm run ci`. To run lint and tests before every push, turn on the hook once with `npm run hooks`.
+
+## Course project
+
+Kitchen Duo is also our COMP 3520 Software Engineering group project at TRU (Group 3): Parth Bajaj, Nirbhay Chauhan, Arun Chhetri, Jashan Singh and Vansh Sharma. Work was planned and tracked in Jira over four sprints.
+
 ## Built with
 
-Node.js, Express, PostgreSQL, Supabase, Render, and the `pg` and `dotenv` packages.
+Node.js, Express, PostgreSQL, Supabase, Render, bcrypt, jsonwebtoken, Jest, Supertest, pg-mem, ESLint and GitHub Actions.
 
 ## Things that broke along the way
 
@@ -75,10 +128,9 @@ My first database connection took about an hour and a half to fix. The code was 
 
 ## What's next
 
-1. A recipe scaler, so 2 servings becomes 4 and the amounts update
-2. Ingredients split into their own table, with amounts and units
-3. A front end you can actually use on your phone
-4. Photo uploads and points
+1. Photo uploads straight from the phone, instead of pasting a photo link
+2. Shared plans, so two people can plan the same week together
+3. Converting units in the grocery list, so cups and millilitres can be added up
 
 ## About me
 

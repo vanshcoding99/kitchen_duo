@@ -3,6 +3,7 @@ const {
   parseServings,
   validateRecipeInput,
   validateIngredientInput,
+  validateMealPlan,
   validateRegistration,
   validateLogin,
   normalizeEmail,
@@ -146,5 +147,35 @@ describe('validateLogin', () => {
 
   test.each([{}, { email: 'a@b.com' }, { password: 'x' }, { email: '', password: '' }])('rejects %p', (body) => {
     expect(() => validateLogin(body)).toThrow('Need an email and a password');
+  });
+});
+
+describe('validateMealPlan', () => {
+  test('returns recipe ids and servings as numbers', () => {
+    expect(validateMealPlan({ meals: [{ recipeId: '3', servings: '4' }] }, LIMITS)).toEqual([
+      { recipeId: 3, servings: 4 },
+    ]);
+  });
+
+  test('accepts the maximum number of meals', () => {
+    const meals = Array.from({ length: LIMITS.maxGroceryMeals }, () => ({ recipeId: 1, servings: 2 }));
+    expect(validateMealPlan({ meals }, LIMITS)).toHaveLength(LIMITS.maxGroceryMeals);
+  });
+
+  test('rejects one meal past the maximum', () => {
+    const meals = Array.from({ length: LIMITS.maxGroceryMeals + 1 }, () => ({ recipeId: 1, servings: 2 }));
+    expect(() => validateMealPlan({ meals }, LIMITS)).toThrow(ValidationError);
+  });
+
+  test.each([{}, { meals: [] }, { meals: 'dal' }])('rejects an empty or missing meal list %p', (body) => {
+    expect(() => validateMealPlan(body, LIMITS)).toThrow('Add at least one meal');
+  });
+
+  test('rejects a meal with bad servings', () => {
+    expect(() => validateMealPlan({ meals: [{ recipeId: 1, servings: 0 }] }, LIMITS)).toThrow(ValidationError);
+  });
+
+  test('rejects a meal that is not an object', () => {
+    expect(() => validateMealPlan({ meals: [5] }, LIMITS)).toThrow(ValidationError);
   });
 });

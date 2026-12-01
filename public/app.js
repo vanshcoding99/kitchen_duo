@@ -1,3 +1,5 @@
+import { describeIngredient } from './format.js';
+
 const recipeSelect = document.getElementById('recipe');
 const searchInput = document.getElementById('search');
 const servingsInput = document.getElementById('servings');
@@ -5,12 +7,6 @@ const showButton = document.getElementById('go');
 const result = document.getElementById('result');
 
 let allRecipes = [];
-
-function describeIngredient({ amount, unit, item }) {
-  return [amount, unit, item]
-    .filter((part) => part !== null && part !== undefined && part !== '')
-    .join(' ');
-}
 
 function showError(message) {
   result.className = 'error';

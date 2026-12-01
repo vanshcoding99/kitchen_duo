@@ -4,11 +4,13 @@ const { TtlCache } = require('./services/cache');
 const { createAuthService } = require('./services/authService');
 const { createRecipeService } = require('./services/recipeService');
 const { createAccountService } = require('./services/accountService');
+const { createGroceryService } = require('./services/groceryService');
 const { createRecipeRepository } = require('./repositories/recipeRepository');
 const { createUserRepository } = require('./repositories/userRepository');
 const { createHealthRouter } = require('./routes/healthRoutes');
 const { createRecipeRouter } = require('./routes/recipeRoutes');
 const { createAccountRouter } = require('./routes/accountRoutes');
+const { createGroceryRouter } = require('./routes/groceryRoutes');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -25,6 +27,7 @@ function createApp({ db, config, logger = console, cache = new TtlCache({ ttlMs:
     authService,
     limits: config.limits,
   });
+  const groceryService = createGroceryService({ recipeService, limits: config.limits });
 
   const app = express();
   app.use(express.json());
@@ -33,6 +36,7 @@ function createApp({ db, config, logger = console, cache = new TtlCache({ ttlMs:
   app.use(createHealthRouter({ db, logger }));
   app.use(createRecipeRouter({ recipeService, adminKey: config.adminKey }));
   app.use(createAccountRouter({ accountService, authService }));
+  app.use(createGroceryRouter({ groceryService }));
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));

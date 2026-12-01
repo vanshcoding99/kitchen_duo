@@ -14,6 +14,13 @@
     ul { padding-left: 20px; line-height: 1.8; }
     .error { color: #b00020; }
     .steps { white-space: pre-line; }
+    .row { display: flex; gap: 8px; }
+    .row button { margin-top: 16px; }
+    .secondary { background: #fff; color: #c4501b; border: 1px solid #c4501b; }
+    section { margin-top: 32px; padding-top: 8px; border-top: 1px solid #e6dccf; }
+    .plan li { display: flex; justify-content: space-between; align-items: center; }
+    .plan button { width: auto; margin: 0; padding: 4px 10px; font-size: 14px; }
+    .muted { color: #6b5b4b; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -27,10 +34,22 @@
   <label for="servings">Servings</label>
   <input id="servings" type="number" min="1" value="4">
 
-  <button id="go">Show ingredients</button>
+  <div class="row">
+    <button id="go">Show ingredients</button>
+    <button id="add-to-plan" class="secondary">Add to plan</button>
+  </div>
 
   <div id="result"></div>
 
-  <script src="app.js"></script>
+  <section>
+    <h2>This week's plan</h2>
+    <ul id="plan" class="plan"></ul>
+    <p id="plan-empty" class="muted">Nothing planned yet. Pick a dish and press "Add to plan".</p>
+    <button id="make-list">Make grocery list</button>
+    <div id="grocery"></div>
+  </section>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="grocery.js"></script>
 </body>
 </html>

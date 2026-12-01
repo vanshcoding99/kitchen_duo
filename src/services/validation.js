@@ -92,6 +92,20 @@ function validateIngredientInput(body) {
   return { item: item.trim(), amount: parseAmount(amount), unit: optionalText(unit) };
 }
 
+function validateMealPlan(body, limits) {
+  const { meals } = requireObject(body);
+  if (!Array.isArray(meals) || meals.length === 0) {
+    throw new ValidationError('Add at least one meal');
+  }
+  if (meals.length > limits.maxGroceryMeals) {
+    throw new ValidationError(`A grocery list can cover at most ${limits.maxGroceryMeals} meals`);
+  }
+  return meals.map((meal) => {
+    const { recipeId, servings } = requireObject(meal);
+    return { recipeId: parseId(recipeId, 'recipeId'), servings: parseServings(servings, limits) };
+  });
+}
+
 function normalizeEmail(email) {
   return email.trim().toLowerCase();
 }
@@ -123,6 +137,7 @@ module.exports = {
   parseServings,
   validateRecipeInput,
   validateIngredientInput,
+  validateMealPlan,
   validateRegistration,
   validateLogin,
   normalizeEmail,

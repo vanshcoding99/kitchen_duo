@@ -4,6 +4,7 @@ const {
   validateRecipeInput,
   validateIngredientInput,
   validateMealPlan,
+  validateCookInput,
   validateRegistration,
   validateLogin,
   normalizeEmail,
@@ -177,5 +178,26 @@ describe('validateMealPlan', () => {
 
   test('rejects a meal that is not an object', () => {
     expect(() => validateMealPlan({ meals: [5] }, LIMITS)).toThrow(ValidationError);
+  });
+});
+
+describe('validateCookInput', () => {
+  test('accepts a recipe id and an https photo link', () => {
+    expect(validateCookInput({ recipeId: '2', photoUrl: 'https://example.com/dal.jpg' })).toEqual({
+      recipeId: 2,
+      photoUrl: 'https://example.com/dal.jpg',
+    });
+  });
+
+  test('allows a cook with no photo', () => {
+    expect(validateCookInput({ recipeId: 2 })).toEqual({ recipeId: 2, photoUrl: null });
+  });
+
+  test.each(['not a link', 'ftp://example.com/a.jpg', 'javascript:alert(1)'])('rejects the photo link %p', (photoUrl) => {
+    expect(() => validateCookInput({ recipeId: 2, photoUrl })).toThrow('Photo link must start with http:// or https://');
+  });
+
+  test('rejects a missing recipe id', () => {
+    expect(() => validateCookInput({ photoUrl: 'https://example.com/a.jpg' })).toThrow(ValidationError);
   });
 });

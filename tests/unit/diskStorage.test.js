@@ -14,9 +14,9 @@ describe('createDiskStorage', () => {
     fs.rmSync(root, { recursive: true, force: true });
   });
 
-  test('writes the file into the folder', async () => {
+  test('writes the file into the folder and returns its /uploads link', async () => {
     const storage = createDiskStorage(root);
-    await storage.save('photo.png', Buffer.from('abc'));
+    await expect(storage.save('photo.png', Buffer.from('abc'), 'image/png')).resolves.toBe('/uploads/photo.png');
     expect(fs.readFileSync(path.join(root, 'photo.png'), 'utf8')).toBe('abc');
   });
 

@@ -84,6 +84,7 @@ function buildServices({
     cookRepository: repositories.cooks,
     rewardRepository: repositories.challengeRewards,
     weeklyChallenge,
+    challengeBonus: config.rewards.challengeBonus,
     leaderboardSize: limits.leaderboardSize,
     clock,
   });

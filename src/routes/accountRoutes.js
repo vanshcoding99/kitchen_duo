@@ -1,7 +1,7 @@
 const express = require('express');
 const { requireAuth } = require('../middleware/requireAuth');
 
-function createAccountRouter({ accountService, householdService, authService }) {
+function createAccountRouter({ accountService, householdService, authService, isAdmin }) {
   const router = express.Router();
   const loggedIn = requireAuth(authService);
 
@@ -16,7 +16,7 @@ function createAccountRouter({ accountService, householdService, authService }) 
   });
 
   router.get('/me', loggedIn, (req, res) => {
-    res.json({ id: req.user.id, email: req.user.email });
+    res.json({ id: req.user.id, email: req.user.email, isAdmin: isAdmin(req.user.email) });
   });
 
   router.get('/me/household', loggedIn, async (req, res) => {

@@ -1,9 +1,6 @@
 const express = require('express');
-const { requireAdminKey } = require('../middleware/requireAdminKey');
-
-function createRecipeRouter({ recipeService, adminKey }) {
+function createRecipeRouter({ recipeService, auditLog, adminOnly }) {
   const router = express.Router();
-  const adminOnly = requireAdminKey(adminKey);
 
   router.get('/recipes', async (req, res) => {
     const { recipes, fromCache } = await recipeService.listRecipes(req.query);
@@ -13,6 +10,7 @@ function createRecipeRouter({ recipeService, adminKey }) {
 
   router.post('/recipes', adminOnly, async (req, res) => {
     const recipe = await recipeService.addRecipe(req.body);
+    await auditLog.record(req.admin.actor, 'recipe.create', recipe.name);
     res.status(201).json(recipe);
   });
 
@@ -36,6 +34,7 @@ function createRecipeRouter({ recipeService, adminKey }) {
 
   router.post('/recipes/:id/ingredients', adminOnly, async (req, res) => {
     const ingredient = await recipeService.addIngredient(req.params.id, req.body);
+    await auditLog.record(req.admin.actor, 'ingredient.add', `${ingredient.item} on recipe ${ingredient.recipe_id}`);
     res.status(201).json(ingredient);
   });
 

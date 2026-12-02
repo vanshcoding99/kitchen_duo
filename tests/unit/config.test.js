@@ -69,4 +69,13 @@ describe('loadConfig', () => {
     expect(Object.isFrozen(config)).toBe(true);
     expect(Object.isFrozen(config.limits)).toBe(true);
   });
+
+  test('reads admin emails as a trimmed, lower-case list', () => {
+    const config = loadConfig({ ...REQUIRED, ADMIN_EMAILS: ' Boss@Example.com ,, b@c.com ' });
+    expect(config.adminEmails).toEqual(['boss@example.com', 'b@c.com']);
+  });
+
+  test('has no admin emails by default', () => {
+    expect(loadConfig(REQUIRED).adminEmails).toEqual([]);
+  });
 });

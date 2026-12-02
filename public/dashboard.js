@@ -59,7 +59,7 @@ function renderChallenge() {
   const { challenge } = summary;
   document.getElementById('challenge-title').textContent = challenge.title;
   document.getElementById('challenge-bar').style.width = `${Math.min(100, (challenge.progress / challenge.target) * 100)}%`;
-  const bonus = challenge.bonusAwarded ? ' Bonus points earned.' : ' Finish it for 25 bonus points.';
+  const bonus = challenge.bonusAwarded ? ' Bonus points earned.' : ` Finish it for ${challenge.bonusPoints} bonus points.`;
   document.getElementById('challenge-text').textContent = `${challenge.progress} of ${challenge.target}.${bonus}`;
 }
 

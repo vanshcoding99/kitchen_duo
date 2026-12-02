@@ -37,6 +37,7 @@ describe('weekly challenge bonus', () => {
     const challenge = await request(app).get('/challenges/current').set(...auth);
     expect(challenge.body.completed).toBe(true);
     expect(challenge.body.bonusAwarded).toBe(true);
+    expect(challenge.body.bonusPoints).toBe(REWARDS.challengeBonus);
   });
 
   test('the bonus counts towards total points and the leaderboard', async () => {

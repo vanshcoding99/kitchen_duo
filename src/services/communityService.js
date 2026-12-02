@@ -6,6 +6,7 @@ function createCommunityService({
   cookRepository,
   rewardRepository,
   weeklyChallenge,
+  challengeBonus,
   leaderboardSize,
   clock = () => new Date(),
 }) {
@@ -33,6 +34,7 @@ function createCommunityService({
       type: challenge.type,
       weekStarts,
       ...challengeProgress(challenge, cooks),
+      bonusPoints: challengeBonus,
       bonusAwarded: await rewardRepository.hasAward(userId, weekStarts),
     };
   }

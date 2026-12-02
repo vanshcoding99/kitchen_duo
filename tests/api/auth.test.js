@@ -14,7 +14,8 @@ describe('POST /register', () => {
     const { app } = buildTestApp();
     const response = await request(app).post('/register').send(ACCOUNT);
     expect(response.status).toBe(201);
-    expect(response.body).toEqual({ id: 1, email: ACCOUNT.email });
+    expect(response.body).toMatchObject({ id: 1, email: ACCOUNT.email });
+    expect(response.body).not.toHaveProperty('password_hash');
   });
 
   test('stores a bcrypt hash, not the password', async () => {

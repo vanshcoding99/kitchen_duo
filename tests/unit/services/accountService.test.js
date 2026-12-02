@@ -15,18 +15,28 @@ function fakeUserRepository() {
   };
 }
 
+function fakeHouseholdService() {
+  const kitchen = { id: 7, name: 'a kitchen', invite_code: 'ABC234' };
+  return {
+    findJoinable: jest.fn(async () => kitchen),
+    createFor: jest.fn(async () => kitchen),
+    addMember: jest.fn(async () => kitchen),
+  };
+}
+
 function buildService() {
   const userRepository = fakeUserRepository();
+  const householdService = fakeHouseholdService();
   const authService = createAuthService({ jwtSecret: 'test-secret', tokenExpiry: '1h', bcryptRounds: 4 });
-  const service = createAccountService({ userRepository, authService, limits: LIMITS });
-  return { service, userRepository, authService };
+  const service = createAccountService({ userRepository, authService, householdService, limits: LIMITS });
+  return { service, userRepository, authService, householdService };
 }
 
 describe('register', () => {
   test('stores a hash, never the password itself', async () => {
     const { service, userRepository } = buildService();
     const user = await service.register({ email: 'A@B.com', password: 'password1' });
-    expect(user).toEqual({ id: 1, email: 'a@b.com' });
+    expect(user).toEqual({ id: 1, email: 'a@b.com', household: { name: 'a kitchen', inviteCode: 'ABC234' } });
     const stored = userRepository.create.mock.calls[0][0];
     expect(stored.passwordHash).not.toBe('password1');
   });
@@ -35,6 +45,25 @@ describe('register', () => {
     const { service, userRepository } = buildService();
     await expect(service.register({ email: 'a@b.com', password: 'short' })).rejects.toThrow(ValidationError);
     expect(userRepository.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('register with an invite code', () => {
+  test('checks the code before the account is created', async () => {
+    const { service, userRepository, householdService } = buildService();
+    householdService.findJoinable.mockRejectedValueOnce(new ValidationError('No kitchen'));
+    await expect(service.register({ email: 'a@b.com', password: 'password1', inviteCode: 'ZZZZZZ' })).rejects.toThrow(
+      'No kitchen'
+    );
+    expect(userRepository.create).not.toHaveBeenCalled();
+  });
+
+  test('joins the kitchen instead of making a new one', async () => {
+    const { service, householdService } = buildService();
+    await service.register({ email: 'a@b.com', password: 'password1', inviteCode: 'abc234' });
+    expect(householdService.findJoinable).toHaveBeenCalledWith('ABC234');
+    expect(householdService.addMember).toHaveBeenCalled();
+    expect(householdService.createFor).not.toHaveBeenCalled();
   });
 });
 

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Kitchen Duo</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+  <main id="page">
+    <h1 id="greeting">Dashboard</h1>
+    <p class="lede" id="kitchen-line">Your week at a glance.</p>
+
+    <div class="grid two" id="stats">
+      <div class="panel"><div class="stat" id="planned">0</div><div class="stat-label">dinners planned this week</div></div>
+      <div class="panel"><div class="stat" id="cooks">0</div><div class="stat-label" id="points-line">cooks this week</div></div>
+      <div class="panel"><div class="stat" id="streak">0</div><div class="stat-label" id="streak-line">day streak</div></div>
+    </div>
+
+    <section>
+      <h2>This week</h2>
+      <p class="muted">Pick a day to see its dinner.</p>
+      <div class="week" id="week" role="group" aria-label="Days of this week"></div>
+      <div class="panel plan" id="day-detail" style="margin-top:16px"></div>
+    </section>
+
+    <section class="grid two">
+      <div class="panel alert">
+        <h2>Weekly challenge</h2>
+        <p id="challenge-title"></p>
+        <div class="bar"><div id="challenge-bar"></div></div>
+        <p class="muted" id="challenge-text"></p>
+      </div>
+      <div class="panel">
+        <h2>Your kitchen</h2>
+        <p class="muted">Share this code so someone can join your kitchen and plan with you.</p>
+        <div class="code" id="invite-code"></div>
+        <ul id="members"></ul>
+        <form id="join-form" class="row">
+          <div>
+            <label for="join-code">Join another kitchen</label>
+            <input id="join-code" maxlength="6" required placeholder="Invite code">
+          </div>
+          <button type="submit" class="quiet">Join</button>
+        </form>
+        <p id="join-message" class="message" role="alert"></p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// Small helpers shared by every page: talking to the server and remembering the login.
+// Helpers shared by every page: talking to the server, remembering the login, building elements.
 const TOKEN_KEY = 'kitchenDuoToken';
 
 export function getToken() {
@@ -17,7 +17,7 @@ export function setToken(token) {
       localStorage.removeItem(TOKEN_KEY);
     }
   } catch {
-    // Storage can be blocked by the browser; the person just has to log in again next time.
+    // Storage can be blocked by the browser; the person just logs in again next time.
   }
 }
 
@@ -30,7 +30,8 @@ async function readError(response) {
   }
 }
 
-// Returns the parsed JSON, or throws an Error whose message is safe to show to the person.
+// Returns the parsed JSON (or null for an empty reply). Throws an Error whose message is safe to
+// show, with the HTTP status attached so a page can react to 401 or 409.
 export async function api(path, { method = 'GET', body, headers = {}, raw = false } = {}) {
   const requestHeaders = { ...headers };
   const token = getToken();
@@ -46,17 +47,19 @@ export async function api(path, { method = 'GET', body, headers = {}, raw = fals
   }
   const response = await fetch(path, { method, headers: requestHeaders, body: payload });
   if (!response.ok) {
-    throw new Error(await readError(response));
+    const error = new Error(await readError(response));
+    error.status = response.status;
+    throw error;
   }
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
 
 export function showMessage(element, text, isError = false) {
-  element.className = isError ? 'error' : 'ok';
+  element.className = isError ? 'message error' : 'message ok';
   element.textContent = text;
 }
 
-// Builds an element with text, so person-written text is never treated as HTML.
+// Builds an element with text, so text people typed is never treated as HTML.
 export function el(tag, text = '', className = '') {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -64,4 +67,19 @@ export function el(tag, text = '', className = '') {
     element.className = className;
   }
   return element;
+}
+
+export function describeIngredient({ amount, unit, item }) {
+  return [amount, unit, item]
+    .filter((part) => part !== null && part !== undefined && part !== '')
+    .join(' ');
+}
+
+export function fillRecipeSelect(select, recipes) {
+  select.textContent = '';
+  for (const recipe of recipes) {
+    const option = el('option', recipe.name);
+    option.value = recipe.id;
+    select.appendChild(option);
+  }
 }

@@ -45,6 +45,10 @@ describe('web pages', () => {
     ['/cook.html', 'Cooking mode'],
     ['/community.html', 'Community'],
     ['/checklist.html', 'Shopping checklist'],
+    ['/login.html', 'Log in or sign up'],
+    ['/dashboard.html', 'Weekly challenge'],
+    ['/plan.html', 'Dinners this week'],
+    ['/index.html', 'What are we cooking?'],
   ])('%s is served and has its heading', async (url, heading) => {
     const { app } = buildTestApp();
     const response = await request(app).get(url);

@@ -59,3 +59,15 @@ CREATE TABLE IF NOT EXISTS checklist_items (
   text TEXT NOT NULL,
   checked BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+-- plan_date is ISO text (2026-12-07): the pg driver turns DATE into a local-time Date,
+-- which can move a dinner to the day before on a server in another time zone.
+CREATE TABLE IF NOT EXISTS meal_plans (
+  id SERIAL PRIMARY KEY,
+  household_id INTEGER NOT NULL REFERENCES households (id) ON DELETE CASCADE,
+  plan_date TEXT NOT NULL,
+  recipe_id INTEGER NOT NULL REFERENCES recipes (id) ON DELETE CASCADE,
+  servings INTEGER NOT NULL CHECK (servings > 0),
+  added_by INTEGER REFERENCES users (id) ON DELETE SET NULL,
+  UNIQUE (household_id, plan_date)
+);

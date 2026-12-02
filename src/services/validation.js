@@ -1,4 +1,5 @@
 const { ValidationError } = require('../errors');
+const { normalizeInviteCode } = require('./inviteCode');
 
 const DIGITS_ONLY = /^\d+$/;
 // Deliberately simple: one @, no spaces, and a dot in the domain.
@@ -148,7 +149,7 @@ function normalizeEmail(email) {
 }
 
 function validateRegistration(body, limits) {
-  const { email, password } = requireObject(body);
+  const { email, password, inviteCode } = requireObject(body);
 
   const emailIsValid = typeof email === 'string' && EMAIL_PATTERN.test(email.trim());
   if (!emailIsValid) {
@@ -158,7 +159,7 @@ function validateRegistration(body, limits) {
   if (!passwordIsLongEnough) {
     throw new ValidationError(`Password must be at least ${limits.minPasswordLength} characters`);
   }
-  return { email: normalizeEmail(email), password };
+  return { email: normalizeEmail(email), password, inviteCode: normalizeInviteCode(inviteCode) };
 }
 
 function validateLogin(body) {

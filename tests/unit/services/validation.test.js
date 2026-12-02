@@ -133,7 +133,13 @@ describe('validateRegistration', () => {
     expect(validateRegistration({ email: 'A@B.com', password: 'password1' }, LIMITS)).toEqual({
       email: 'a@b.com',
       password: 'password1',
+      inviteCode: null,
     });
+  });
+
+  test('normalizes an optional invite code', () => {
+    const result = validateRegistration({ email: 'a@b.com', password: 'password1', inviteCode: ' abc234 ' }, LIMITS);
+    expect(result.inviteCode).toBe('ABC234');
   });
 
   test('accepts a password exactly at the minimum length', () => {

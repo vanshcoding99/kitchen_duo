@@ -26,6 +26,7 @@ const LIMITS = Object.freeze({
   maxChecklistItems: 100,
   maxChecklistItemLength: 120,
   leaderboardSize: 10,
+  maxHouseholdMembers: 6,
   loginMaxFailures: 5,
   loginWindowMs: 15 * 60 * 1000,
 });

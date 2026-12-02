@@ -4,6 +4,8 @@ const { TtlCache } = require('./services/cache');
 const { createAuthService } = require('./services/authService');
 const { createRecipeService } = require('./services/recipeService');
 const { createAccountService } = require('./services/accountService');
+const { createHouseholdService } = require('./services/householdService');
+const { createHouseholdRepository } = require('./repositories/householdRepository');
 const { createGroceryService } = require('./services/groceryService');
 const { createRewardsService } = require('./services/rewardsService');
 const { createCommunityService } = require('./services/communityService');
@@ -43,9 +45,14 @@ function createApp({
     cache,
     limits: config.limits,
   });
+  const householdService = createHouseholdService({
+    householdRepository: createHouseholdRepository(db),
+    limits: config.limits,
+  });
   const accountService = createAccountService({
     userRepository: createUserRepository(db),
     authService,
+    householdService,
     limits: config.limits,
   });
   const groceryService = createGroceryService({ recipeService, limits: config.limits });
@@ -74,7 +81,7 @@ function createApp({
 
   app.use(createHealthRouter({ db, logger }));
   app.use(createRecipeRouter({ recipeService, adminKey: config.adminKey }));
-  app.use(createAccountRouter({ accountService, authService }));
+  app.use(createAccountRouter({ accountService, householdService, authService }));
   app.use(createGroceryRouter({ groceryService }));
   app.use(createCookRouter({ rewardsService, authService }));
   app.use(createCommunityRouter({ communityService, authService }));

@@ -71,3 +71,13 @@ CREATE TABLE IF NOT EXISTS meal_plans (
   added_by INTEGER REFERENCES users (id) ON DELETE SET NULL,
   UNIQUE (household_id, plan_date)
 );
+
+CREATE TABLE IF NOT EXISTS challenge_rewards (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  week_start TEXT NOT NULL,
+  challenge_id TEXT NOT NULL,
+  points INTEGER NOT NULL CHECK (points >= 0),
+  awarded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, week_start)
+);

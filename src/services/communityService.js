@@ -1,11 +1,22 @@
 const { calculateStreak } = require('./streak');
-const { weekStart, challengeForWeek, challengeProgress } = require('./challenges');
-const { rankEntries } = require('./leaderboard');
+const { challengeProgress } = require('./challenges');
+const { rankEntries, byPointsThenCooks } = require('./leaderboard');
 
-function createCommunityService({ cookRepository, challenges, leaderboardSize, clock = () => new Date() }) {
+function createCommunityService({
+  cookRepository,
+  rewardRepository,
+  weeklyChallenge,
+  leaderboardSize,
+  clock = () => new Date(),
+}) {
+  // Challenge bonuses are part of a cook's points, so they count on the board too.
   async function getLeaderboard() {
-    const entries = await cookRepository.topCooks(leaderboardSize);
-    return rankEntries(entries);
+    const bonuses = await rewardRepository.totalsByUser();
+    const entries = (await cookRepository.totalsByUser()).map((entry) => ({
+      ...entry,
+      points: entry.points + (bonuses.get(entry.userId) || 0),
+    }));
+    return rankEntries(entries.sort(byPointsThenCooks).slice(0, leaderboardSize));
   }
 
   async function getStreak(userId) {
@@ -14,16 +25,15 @@ function createCommunityService({ cookRepository, challenges, leaderboardSize, c
   }
 
   async function getCurrentChallenge(userId) {
-    const now = clock();
-    const challenge = challengeForWeek(now, challenges);
-    const start = weekStart(now);
-    const cooks = await cookRepository.cooksSince(userId, start);
+    const { challenge, since, weekStarts } = await weeklyChallenge.current();
+    const cooks = await cookRepository.cooksSince(userId, since);
     return {
       id: challenge.id,
       title: challenge.title,
       type: challenge.type,
-      weekStarts: start.toISOString().slice(0, 10),
+      weekStarts,
       ...challengeProgress(challenge, cooks),
+      bonusAwarded: await rewardRepository.hasAward(userId, weekStarts),
     };
   }
 

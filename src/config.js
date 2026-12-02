@@ -27,6 +27,7 @@ const LIMITS = Object.freeze({
   maxChecklistItemLength: 120,
   leaderboardSize: 10,
   maxHouseholdMembers: 6,
+  historyPageSize: 10,
   loginMaxFailures: 5,
   loginWindowMs: 15 * 60 * 1000,
 });
@@ -34,6 +35,7 @@ const LIMITS = Object.freeze({
 // Ordered from lowest to highest; a cook reaches a level once they have its minPoints.
 const REWARDS = Object.freeze({
   pointRules: Object.freeze({ basePoints: 10, photoBonus: 5, newDishBonus: 5 }),
+  challengeBonus: 25,
   levels: Object.freeze([
     Object.freeze({ name: 'Beginner', minPoints: 0 }),
     Object.freeze({ name: 'Home Cook', minPoints: 50 }),

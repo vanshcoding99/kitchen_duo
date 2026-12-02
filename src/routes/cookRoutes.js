@@ -15,6 +15,10 @@ function createCookRouter({ rewardsService, authService }) {
     res.json(summary);
   });
 
+  router.get('/me/points/history', loggedIn, async (req, res) => {
+    res.json(await rewardsService.getHistory(req.user.id, req.query.page));
+  });
+
   return router;
 }
 

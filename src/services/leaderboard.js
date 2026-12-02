@@ -8,6 +8,10 @@ function maskEmail(email) {
   return `${name.slice(0, visible)}${MASK}@${domain}`;
 }
 
+function byPointsThenCooks(first, second) {
+  return second.points - first.points || second.cooks - first.cooks || first.email.localeCompare(second.email);
+}
+
 // Entries must already be sorted by points, highest first. Equal points share a rank.
 function rankEntries(entries) {
   const firstIndexWithPoints = new Map();
@@ -25,4 +29,4 @@ function rankEntries(entries) {
   });
 }
 
-module.exports = { maskEmail, rankEntries };
+module.exports = { maskEmail, rankEntries, byPointsThenCooks };

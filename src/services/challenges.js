@@ -24,4 +24,6 @@ function challengeProgress(challenge, cooks) {
   return { progress, target: challenge.target, completed: progress >= challenge.target };
 }
 
-module.exports = { weekStart, challengeForWeek, challengeProgress };
+const CHALLENGE_TYPES = Object.freeze(Object.keys(MEASURES));
+
+module.exports = { weekStart, challengeForWeek, challengeProgress, CHALLENGE_TYPES };

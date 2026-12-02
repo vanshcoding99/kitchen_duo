@@ -40,7 +40,7 @@ describe('POST /recipes', () => {
     const { app } = buildTestApp();
     const response = await request(app).post('/recipes').send({ name: 'Chai' });
     expect(response.status).toBe(401);
-    expect(response.body).toEqual({ error: 'Missing or wrong key' });
+    expect(response.body).toEqual({ error: 'Log in as an admin or send the admin key' });
   });
 
   test('returns 401 with a wrong admin key of the same length', async () => {

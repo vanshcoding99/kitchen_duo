@@ -69,7 +69,7 @@ describe('GET /me', () => {
     const token = await registerAndLogin(app);
     const response = await request(app).get('/me').set('Authorization', `Bearer ${token}`);
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ id: 1, email: ACCOUNT.email });
+    expect(response.body).toEqual({ id: 1, email: ACCOUNT.email, isAdmin: false });
   });
 
   test('returns 401 without a token', async () => {

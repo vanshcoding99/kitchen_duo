@@ -28,6 +28,11 @@ const LIMITS = Object.freeze({
   leaderboardSize: 10,
   maxHouseholdMembers: 6,
   historyPageSize: 10,
+  maxChallengeTarget: 1000,
+  minReportReasonLength: 3,
+  maxReportReasonLength: 200,
+  recentPhotosSize: 12,
+  auditLogSize: 50,
   loginMaxFailures: 5,
   loginWindowMs: 15 * 60 * 1000,
 });
@@ -65,6 +70,15 @@ function readInteger(env, key, fallback, range) {
   return value;
 }
 
+// "a@b.com, C@D.com" becomes ['a@b.com', 'c@d.com'].
+function readEmailList(raw) {
+  if (raw === undefined) {
+    return Object.freeze([]);
+  }
+  const emails = raw.split(',').map((email) => email.trim().toLowerCase());
+  return Object.freeze(emails.filter((email) => email !== ''));
+}
+
 function loadConfig(env = process.env) {
   const missing = REQUIRED_KEYS.filter((key) => !env[key]);
   if (missing.length > 0) {
@@ -77,6 +91,7 @@ function loadConfig(env = process.env) {
     port: readInteger(env, 'PORT', DEFAULTS.port, positive),
     databaseUrl: env.DATABASE_URL,
     adminKey: env.ADMIN_KEY,
+    adminEmails: readEmailList(env.ADMIN_EMAILS),
     jwtSecret: env.JWT_SECRET,
     cacheTtlMs: readInteger(env, 'CACHE_TTL_MS', DEFAULTS.cacheTtlMs, positive),
     bcryptRounds: readInteger(env, 'BCRYPT_ROUNDS', DEFAULTS.bcryptRounds, BCRYPT_ROUNDS_RANGE),

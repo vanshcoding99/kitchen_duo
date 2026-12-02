@@ -31,6 +31,13 @@ const { createCommunityRouter } = require('./routes/communityRoutes');
 const { createChecklistRouter } = require('./routes/checklistRoutes');
 const { createUploadRouter } = require('./routes/uploadRoutes');
 const { createAdminRouter } = require('./routes/adminRoutes');
+const { createPhotoRouter } = require('./routes/photoRoutes');
+const { requireAdmin, isAdminEmail } = require('./middleware/requireAdmin');
+const { createAuditLog } = require('./services/auditLog');
+const { createModerationService } = require('./services/moderationService');
+const { createAuditRepository } = require('./repositories/auditRepository');
+const { createChallengeRepository } = require('./repositories/challengeRepository');
+const { createReportRepository } = require('./repositories/reportRepository');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -69,7 +76,18 @@ function createApp({
     limits: config.limits,
     clock,
   });
-  const weeklyChallenge = createWeeklyChallenge({ listChallenges: async () => config.challenges, clock });
+  const auditLog = createAuditLog({ auditRepository: createAuditRepository(db), limits: config.limits, clock });
+  const moderationService = createModerationService({
+    challengeRepository: createChallengeRepository(db),
+    reportRepository: createReportRepository(db),
+    cookRepository: createCookRepository(db),
+    auditLog,
+    defaultChallenges: config.challenges,
+    limits: config.limits,
+    clock,
+  });
+  const weeklyChallenge = createWeeklyChallenge({ listChallenges: moderationService.activeChallenges, clock });
+  const adminOnly = requireAdmin({ adminKey: config.adminKey, authService, adminEmails: config.adminEmails });
   const rewardsService = createRewardsService({
     db,
     recipeRepository,
@@ -97,14 +115,22 @@ function createApp({
   app.use('/uploads', express.static(config.uploadDir));
 
   app.use(createHealthRouter({ db, logger }));
-  app.use(createRecipeRouter({ recipeService, adminKey: config.adminKey }));
-  app.use(createAccountRouter({ accountService, householdService, authService }));
+  app.use(createRecipeRouter({ recipeService, auditLog, adminOnly }));
+  app.use(
+    createAccountRouter({
+      accountService,
+      householdService,
+      authService,
+      isAdmin: (email) => isAdminEmail(email, config.adminEmails),
+    })
+  );
   app.use(createGroceryRouter({ groceryService }));
   app.use(createMealPlanRouter({ mealPlanService, authService }));
   app.use(createCookRouter({ rewardsService, authService }));
   app.use(createCommunityRouter({ communityService, authService }));
   app.use(createChecklistRouter({ checklistService, authService }));
-  app.use(createAdminRouter({ statsRepository: createStatsRepository(db), adminKey: config.adminKey }));
+  app.use(createAdminRouter({ statsRepository: createStatsRepository(db), moderationService, auditLog, adminOnly }));
+  app.use(createPhotoRouter({ moderationService, authService }));
   app.use(createUploadRouter({ uploadService, authService, maxBytes: config.limits.maxUploadBytes }));
 
   app.use(notFoundHandler);

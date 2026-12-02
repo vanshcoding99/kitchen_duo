@@ -61,7 +61,28 @@ function createCookRepository(db) {
     return result.rows;
   }
 
-  return { create, countForRecipe, summaryForUser, totalsByUser, historyForUser, cookDatesForUser, cooksSince };
+  async function findById(id) {
+    const result = await db.query('SELECT id, user_id, photo_url FROM cooks WHERE id = $1', [id]);
+    return result.rows[0] || null;
+  }
+
+  // Newest photos first, leaving out any an admin has hidden.
+  async function recentPhotos(limit) {
+    const result = await db.query(
+      `SELECT c.id, c.photo_url, c.cooked_at, u.email, r.name AS recipe
+       FROM cooks c
+       JOIN users u ON u.id = c.user_id
+       JOIN recipes r ON r.id = c.recipe_id
+       LEFT JOIN photo_reports hidden ON hidden.cook_id = c.id AND hidden.status = 'hidden'
+       WHERE c.photo_url IS NOT NULL AND hidden.id IS NULL
+       ORDER BY c.cooked_at DESC, c.id DESC
+       LIMIT $1`,
+      [limit]
+    );
+    return result.rows;
+  }
+
+  return { create, findById, recentPhotos, countForRecipe, summaryForUser, totalsByUser, historyForUser, cookDatesForUser, cooksSince };
 }
 
 module.exports = { createCookRepository };

@@ -19,6 +19,7 @@ const LIMITS = Object.freeze({
   defaultServings: 2,
   maxServings: 100,
   maxRecipeNameLength: 120,
+  maxSearchLength: 60,
   amountDecimals: 2,
   maxGroceryMeals: 14,
   maxUploadBytes: 2 * 1024 * 1024,

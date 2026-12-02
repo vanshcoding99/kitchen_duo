@@ -20,11 +20,12 @@ function createRecipeRepository(db) {
     return result.rows;
   }
 
-  async function create({ name, servings, ingredients, instructions }) {
+  async function create({ name, servings, ingredients, instructions, category, imageUrl }) {
     try {
       const result = await db.query(
-        'INSERT INTO recipes (name, servings, ingredients, instructions) VALUES ($1, $2, $3, $4) RETURNING *',
-        [name, servings, ingredients, instructions]
+        `INSERT INTO recipes (name, servings, ingredients, instructions, category, image_url)
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+        [name, servings, ingredients, instructions, category, imageUrl]
       );
       return result.rows[0];
     } catch (error) {

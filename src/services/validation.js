@@ -53,8 +53,25 @@ function parseServings(value, limits) {
   return servings;
 }
 
+function optionalWebLink(value) {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    url = null;
+  }
+  const isWebLink = url !== null && (url.protocol === 'http:' || url.protocol === 'https:');
+  if (!isWebLink) {
+    throw new ValidationError('Photo link must start with http:// or https://');
+  }
+  return url.href;
+}
+
 function validateRecipeInput(body, limits) {
-  const { name, servings, ingredients, instructions } = requireObject(body);
+  const { name, servings, ingredients, instructions, category, imageUrl } = requireObject(body);
 
   if (isBlank(name)) {
     throw new ValidationError('Recipe name is required');
@@ -70,6 +87,8 @@ function validateRecipeInput(body, limits) {
     servings: hasServings ? parseServings(servings, limits) : limits.defaultServings,
     ingredients: optionalText(ingredients),
     instructions: optionalText(instructions),
+    category: optionalText(category),
+    imageUrl: optionalWebLink(imageUrl),
   };
 }
 
@@ -116,17 +135,7 @@ function parsePhotoUrl(photoUrl) {
   if (typeof photoUrl === 'string' && UPLOADED_PHOTO_PATH.test(photoUrl)) {
     return photoUrl;
   }
-  let url;
-  try {
-    url = new URL(photoUrl);
-  } catch {
-    url = null;
-  }
-  const isWebLink = url !== null && (url.protocol === 'http:' || url.protocol === 'https:');
-  if (!isWebLink) {
-    throw new ValidationError('Photo link must start with http:// or https://');
-  }
-  return url.href;
+  return optionalWebLink(photoUrl);
 }
 
 function validateCookInput(body) {

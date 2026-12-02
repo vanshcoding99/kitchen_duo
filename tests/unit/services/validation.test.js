@@ -47,10 +47,24 @@ describe('parseServings', () => {
 describe('validateRecipeInput', () => {
   test('trims the name and keeps the other fields', () => {
     const result = validateRecipeInput(
-      { name: '  Dal Tadka ', servings: 4, ingredients: 'dal, ghee', instructions: 'Boil.' },
+      {
+        name: '  Dal Tadka ',
+        servings: 4,
+        ingredients: 'dal, ghee',
+        instructions: 'Boil.',
+        category: ' Vegetarian ',
+        imageUrl: 'https://example.com/dal.jpg',
+      },
       LIMITS
     );
-    expect(result).toEqual({ name: 'Dal Tadka', servings: 4, ingredients: 'dal, ghee', instructions: 'Boil.' });
+    expect(result).toEqual({
+      name: 'Dal Tadka',
+      servings: 4,
+      ingredients: 'dal, ghee',
+      instructions: 'Boil.',
+      category: 'Vegetarian',
+      imageUrl: 'https://example.com/dal.jpg',
+    });
   });
 
   test('uses the default servings when none are given', () => {

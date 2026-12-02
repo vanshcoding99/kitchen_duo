@@ -9,6 +9,10 @@ CREATE TABLE IF NOT EXISTS recipes (
   instructions TEXT
 );
 
+-- Added after the first release; ALTER keeps existing databases working.
+ALTER TABLE recipes ADD COLUMN IF NOT EXISTS category TEXT;
+ALTER TABLE recipes ADD COLUMN IF NOT EXISTS image_url TEXT;
+
 CREATE TABLE IF NOT EXISTS ingredients (
   id SERIAL PRIMARY KEY,
   recipe_id INTEGER NOT NULL REFERENCES recipes (id) ON DELETE CASCADE,

@@ -36,11 +36,41 @@ describe('buildGroceryList', () => {
     expect(items.find((entry) => entry.item === 'salt').amount).toBeNull();
   });
 
-  test('keeps the same item in different units as separate lines', () => {
+  test('converts cups and millilitres of the same item into one line, in the larger unit', () => {
     const milkInCups = { name: 'Chai', ingredients: [{ item: 'milk', amount: 1, unit: 'cup' }] };
     const milkInMl = { name: 'Kheer', ingredients: [{ item: 'milk', amount: 500, unit: 'ml' }] };
     const { items } = buildGroceryList([milkInCups, milkInMl]);
-    expect(items).toHaveLength(2);
+    expect(items).toEqual([{ item: 'milk', amount: 3.11, unit: 'cup', recipes: ['Chai', 'Kheer'] }]);
+  });
+
+  test('turns 2 tbsp plus 3 tsp into 3 tbsp', () => {
+    const a = { name: 'A', ingredients: [{ item: 'ghee', amount: 2, unit: 'tbsp' }] };
+    const b = { name: 'B', ingredients: [{ item: 'ghee', amount: 3, unit: 'teaspoons' }] };
+    expect(buildGroceryList([a, b]).items[0]).toMatchObject({ amount: 3, unit: 'tbsp' });
+  });
+
+  test('adds grams to kilograms', () => {
+    const a = { name: 'A', ingredients: [{ item: 'chicken', amount: 500, unit: 'g' }] };
+    const b = { name: 'B', ingredients: [{ item: 'chicken', amount: 0.7, unit: 'kg' }] };
+    expect(buildGroceryList([a, b]).items[0]).toMatchObject({ amount: 1.2, unit: 'kg' });
+  });
+
+  test('treats "cups" and "cup" as the same unit', () => {
+    const a = { name: 'A', ingredients: [{ item: 'rice', amount: 1, unit: 'cups' }] };
+    const b = { name: 'B', ingredients: [{ item: 'rice', amount: 2, unit: 'cup' }] };
+    expect(buildGroceryList([a, b]).items).toEqual([{ item: 'rice', amount: 3, unit: 'cup', recipes: ['A', 'B'] }]);
+  });
+
+  test('keeps weight and volume of the same item as separate lines', () => {
+    const a = { name: 'A', ingredients: [{ item: 'flour', amount: 200, unit: 'g' }] };
+    const b = { name: 'B', ingredients: [{ item: 'flour', amount: 1, unit: 'cup' }] };
+    expect(buildGroceryList([a, b]).items.map((line) => line.unit)).toEqual(['cup', 'g']);
+  });
+
+  test('keeps a unit it cannot convert, like a pinch, on its own line', () => {
+    const a = { name: 'A', ingredients: [{ item: 'salt', amount: 1, unit: 'pinch' }] };
+    const b = { name: 'B', ingredients: [{ item: 'salt', amount: 1, unit: 'tsp' }] };
+    expect(buildGroceryList([a, b]).items).toHaveLength(2);
   });
 
   test('adds known amounts when the same item is sometimes unmeasured', () => {

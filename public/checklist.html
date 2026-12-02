@@ -3,48 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Checklist - Kitchen Duo</title>
+  <title>Shopping checklist - Kitchen Duo</title>
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <nav>
-    <a href="index.html">Recipes</a>
-    <a href="cook.html">Cooking mode</a>
-    <a href="community.html">Community</a>
-    <a href="checklist.html" aria-current="page">Checklist</a>
-    <a href="admin.html">Admin</a>
-  </nav>
-  <h1>Shopping checklist</h1>
-  <p class="sub">One list for two phones. Share the code and tick things off together.</p>
+  <header class="site-header" id="site-header"></header>
+  <main class="narrow">
+    <h1>Shopping checklist</h1>
+    <p class="lede">One list for two phones. Share the code and tick things off together in the shop.</p>
 
-  <section id="create-box">
-    <h2>Start a list</h2>
-    <form id="create-form">
-      <label for="title">Title</label>
-      <input id="title" required maxlength="120" placeholder="Saturday shop">
-      <label for="items">Items (one per line)</label>
-      <textarea id="items" rows="5" required></textarea>
-      <button type="submit">Create list</button>
-    </form>
-    <p class="muted">You need to be logged in to start a list. <a href="community.html">Log in on the Community page.</a></p>
-    <h2>Open a shared list</h2>
-    <div class="row">
-      <input id="code" placeholder="Share code" maxlength="8">
-      <button id="open" class="secondary" style="margin-top:0">Open</button>
-    </div>
-  </section>
-  <p id="message"></p>
+    <section id="create-box" class="grid two">
+      <form class="panel" id="create-form">
+        <h2>Start a list</h2>
+        <label for="title">Title</label>
+        <input id="title" required maxlength="120" placeholder="Saturday shop">
+        <label for="items">Items, one per line</label>
+        <textarea id="items" rows="5" required></textarea>
+        <button type="submit" class="main-action">Create list</button>
+        <p class="muted small">You need to be logged in to start a list.</p>
+      </form>
+      <form class="panel" id="open-form">
+        <h2>Open a shared list</h2>
+        <label for="code">Share code</label>
+        <input id="code" maxlength="8" required autocomplete="off">
+        <button type="submit" class="quiet">Open list</button>
+      </form>
+    </section>
+    <p id="message" class="message" role="alert"></p>
 
-  <section id="list-box" hidden>
-    <h2 id="list-title"></h2>
-    <p class="muted">Share code: <strong id="list-code"></strong>. It updates by itself every few seconds.</p>
-    <ul id="list" class="check-list"></ul>
-    <form id="add-form" class="row">
-      <input id="new-item" placeholder="Add an item" maxlength="120" required>
-      <button type="submit" style="margin-top:0">Add</button>
-    </form>
-  </section>
-
+    <section id="list-box" class="panel plan" hidden>
+      <h2 id="list-title"></h2>
+      <p class="muted">Share code <strong id="list-code" class="code" style="font-size:24px"></strong>. The list refreshes every few seconds.</p>
+      <ul id="list" class="check-list"></ul>
+      <form id="add-form" class="row">
+        <div>
+          <label for="new-item">Add an item</label>
+          <input id="new-item" maxlength="120" required>
+        </div>
+        <button type="submit">Add</button>
+      </form>
+    </section>
+  </main>
   <script type="module" src="checklist.js"></script>
 </body>
 </html>

@@ -7,40 +7,73 @@
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <nav>
-    <a href="index.html">Recipes</a>
-    <a href="cook.html">Cooking mode</a>
-    <a href="community.html">Community</a>
-    <a href="checklist.html">Checklist</a>
-    <a href="admin.html" aria-current="page">Admin</a>
-  </nav>
-  <h1>Admin</h1>
-  <p class="sub">Add recipes and see how much is in the app. Needs the admin key.</p>
+  <header class="site-header" id="site-header"></header>
+  <main>
+    <h1>Admin</h1>
+    <p class="lede">Recipes, challenges, reported photos and a log of every admin change. Log in with an admin account, or enter the admin key.</p>
 
-  <label for="key">Admin key</label>
-  <input id="key" type="password" autocomplete="off">
-  <button id="load-stats">Show totals</button>
-  <p id="stats-message"></p>
-  <table id="stats" hidden>
-    <tbody></tbody>
-  </table>
+    <div class="panel" id="key-box">
+      <label for="key" style="margin-top:0">Admin key (not needed if you are logged in as an admin)</label>
+      <input id="key" type="password" autocomplete="off">
+    </div>
 
-  <section>
-    <h2>Add a recipe</h2>
-    <form id="recipe-form">
-      <label for="name">Name</label>
-      <input id="name" required maxlength="120">
-      <label for="servings">Servings</label>
-      <input id="servings" type="number" min="1" value="4">
-      <label for="ingredients">Ingredients</label>
-      <textarea id="ingredients" rows="5" placeholder="One per line: item, amount, unit&#10;paneer, 400, g&#10;onion, 1&#10;salt"></textarea>
-      <label for="instructions">Method</label>
-      <textarea id="instructions" rows="5" placeholder="One step per line"></textarea>
-      <button type="submit">Save recipe</button>
-    </form>
-    <p id="recipe-message"></p>
-  </section>
+    <div class="tabs" role="tablist" style="margin-top:24px">
+      <button type="button" role="tab" aria-selected="true" aria-controls="tab-totals" id="show-totals">Totals</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-recipes" id="show-recipes">Add a recipe</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-challenges" id="show-challenges">Challenges</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-reports" id="show-reports">Reported photos</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-audit" id="show-audit">Audit log</button>
+    </div>
+    <p id="message" class="message" role="alert"></p>
 
+    <section role="tabpanel" id="tab-totals">
+      <table id="stats"><tbody></tbody></table>
+    </section>
+
+    <section role="tabpanel" id="tab-recipes" hidden>
+      <form id="recipe-form" class="panel">
+        <div class="row">
+          <div><label for="name">Name</label><input id="name" required maxlength="120"></div>
+          <div><label for="category">Category</label><input id="category" maxlength="60" placeholder="Vegetarian"></div>
+          <div style="flex:0 0 110px"><label for="servings">Servings</label><input id="servings" type="number" min="1" max="100" value="4"></div>
+        </div>
+        <label for="image">Photo link (optional, https://)</label>
+        <input id="image" type="url" placeholder="https://">
+        <label for="ingredients">Ingredients, one per line: item, amount, unit</label>
+        <textarea id="ingredients" rows="5" placeholder="paneer, 400, g&#10;onion, 1&#10;salt"></textarea>
+        <label for="instructions">Method, one step per line</label>
+        <textarea id="instructions" rows="5"></textarea>
+        <button type="submit" class="main-action">Save recipe</button>
+      </form>
+    </section>
+
+    <section role="tabpanel" id="tab-challenges" hidden>
+      <p class="muted" id="challenge-mode"></p>
+      <table id="challenges">
+        <thead><tr><th scope="col">Challenge</th><th scope="col">Measures</th><th scope="col" class="number">Target</th><th scope="col">Status</th><th scope="col"><span class="muted">Change</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <form id="challenge-form" class="panel row" style="margin-top:16px">
+        <div><label for="challenge-title">New challenge</label><input id="challenge-title" required maxlength="120" placeholder="Cook 4 meals this week"></div>
+        <div style="flex:0 0 190px"><label for="challenge-type">Counts</label>
+          <select id="challenge-type"><option value="cooks">Meals cooked</option><option value="distinctDishes">Different dishes</option><option value="points">Points earned</option></select></div>
+        <div style="flex:0 0 110px"><label for="challenge-target">Target</label><input id="challenge-target" type="number" min="1" max="1000" value="3" required></div>
+        <button type="submit">Add challenge</button>
+      </form>
+    </section>
+
+    <section role="tabpanel" id="tab-reports" hidden>
+      <p id="reports-empty" class="muted">No photos are waiting for review.</p>
+      <div class="photo-feed" id="reports"></div>
+    </section>
+
+    <section role="tabpanel" id="tab-audit" hidden>
+      <table id="audit">
+        <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Details</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
   <script type="module" src="admin.js"></script>
 </body>
 </html>

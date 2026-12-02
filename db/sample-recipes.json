@@ -1,79 +1,225 @@
 [
   {
     "name": "Paneer Butter Masala",
+    "category": "Vegetarian",
     "servings": 4,
     "instructions": "Melt the butter and fry the onion until soft.\nAdd ginger garlic paste, then the tomato puree, and cook for 10 minutes.\nStir in the spices, cream and paneer cubes and simmer for 5 minutes.",
     "ingredients": [
-      { "item": "paneer", "amount": 400, "unit": "g" },
-      { "item": "butter", "amount": 3, "unit": "tbsp" },
-      { "item": "onion", "amount": 1, "unit": null },
-      { "item": "tomato puree", "amount": 1.5, "unit": "cups" },
-      { "item": "ginger garlic paste", "amount": 1, "unit": "tbsp" },
-      { "item": "heavy cream", "amount": 0.5, "unit": "cup" },
-      { "item": "garam masala", "amount": 1, "unit": "tsp" },
-      { "item": "salt", "amount": null, "unit": "to taste" }
+      {
+        "item": "paneer",
+        "amount": 400,
+        "unit": "g"
+      },
+      {
+        "item": "butter",
+        "amount": 3,
+        "unit": "tbsp"
+      },
+      {
+        "item": "onion",
+        "amount": 1,
+        "unit": null
+      },
+      {
+        "item": "tomato puree",
+        "amount": 1.5,
+        "unit": "cups"
+      },
+      {
+        "item": "ginger garlic paste",
+        "amount": 1,
+        "unit": "tbsp"
+      },
+      {
+        "item": "heavy cream",
+        "amount": 0.5,
+        "unit": "cup"
+      },
+      {
+        "item": "garam masala",
+        "amount": 1,
+        "unit": "tsp"
+      },
+      {
+        "item": "salt",
+        "amount": null,
+        "unit": "to taste"
+      }
     ]
   },
   {
     "name": "Dal Tadka",
+    "category": "Vegetarian",
     "servings": 4,
     "instructions": "Boil the dal with turmeric until soft.\nHeat ghee, add cumin, garlic and chilli, then pour the tadka over the dal.",
     "ingredients": [
-      { "item": "toor dal", "amount": 1, "unit": "cup" },
-      { "item": "ghee", "amount": 2, "unit": "tbsp" },
-      { "item": "cumin seeds", "amount": 1, "unit": "tsp" },
-      { "item": "garlic", "amount": 4, "unit": "cloves" },
-      { "item": "turmeric", "amount": 0.5, "unit": "tsp" },
-      { "item": "salt", "amount": null, "unit": "to taste" }
+      {
+        "item": "toor dal",
+        "amount": 1,
+        "unit": "cup"
+      },
+      {
+        "item": "ghee",
+        "amount": 2,
+        "unit": "tbsp"
+      },
+      {
+        "item": "cumin seeds",
+        "amount": 1,
+        "unit": "tsp"
+      },
+      {
+        "item": "garlic",
+        "amount": 4,
+        "unit": "cloves"
+      },
+      {
+        "item": "turmeric",
+        "amount": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "item": "salt",
+        "amount": null,
+        "unit": "to taste"
+      }
     ]
   },
   {
     "name": "Jeera Rice",
+    "category": "Side",
     "servings": 4,
     "instructions": "Rinse the rice. Fry cumin in ghee, add rice and water, cover and cook for 15 minutes.",
     "ingredients": [
-      { "item": "basmati rice", "amount": 1.5, "unit": "cups" },
-      { "item": "ghee", "amount": 1, "unit": "tbsp" },
-      { "item": "cumin seeds", "amount": 1, "unit": "tsp" },
-      { "item": "water", "amount": 3, "unit": "cups" }
+      {
+        "item": "basmati rice",
+        "amount": 1.5,
+        "unit": "cups"
+      },
+      {
+        "item": "ghee",
+        "amount": 1,
+        "unit": "tbsp"
+      },
+      {
+        "item": "cumin seeds",
+        "amount": 1,
+        "unit": "tsp"
+      },
+      {
+        "item": "water",
+        "amount": 3,
+        "unit": "cups"
+      }
     ]
   },
   {
     "name": "Chana Masala",
+    "category": "Vegetarian",
     "servings": 4,
     "instructions": "Fry onion, ginger and garlic. Add tomatoes and spices, then the chickpeas, and simmer for 20 minutes.",
     "ingredients": [
-      { "item": "chickpeas", "amount": 2, "unit": "cans" },
-      { "item": "onion", "amount": 2, "unit": null },
-      { "item": "tomato puree", "amount": 1, "unit": "cup" },
-      { "item": "chana masala spice", "amount": 2, "unit": "tbsp" },
-      { "item": "oil", "amount": 2, "unit": "tbsp" },
-      { "item": "salt", "amount": null, "unit": "to taste" }
+      {
+        "item": "chickpeas",
+        "amount": 2,
+        "unit": "cans"
+      },
+      {
+        "item": "onion",
+        "amount": 2,
+        "unit": null
+      },
+      {
+        "item": "tomato puree",
+        "amount": 1,
+        "unit": "cup"
+      },
+      {
+        "item": "chana masala spice",
+        "amount": 2,
+        "unit": "tbsp"
+      },
+      {
+        "item": "oil",
+        "amount": 2,
+        "unit": "tbsp"
+      },
+      {
+        "item": "salt",
+        "amount": null,
+        "unit": "to taste"
+      }
     ]
   },
   {
     "name": "Masala Chai",
+    "category": "Drink",
     "servings": 2,
     "instructions": "Boil water with ginger and cardamom, add tea leaves, then milk and sugar, and simmer for 3 minutes.",
     "ingredients": [
-      { "item": "water", "amount": 1, "unit": "cup" },
-      { "item": "milk", "amount": 1, "unit": "cup" },
-      { "item": "tea leaves", "amount": 2, "unit": "tsp" },
-      { "item": "sugar", "amount": 2, "unit": "tsp" },
-      { "item": "cardamom pods", "amount": 2, "unit": null }
+      {
+        "item": "water",
+        "amount": 1,
+        "unit": "cup"
+      },
+      {
+        "item": "milk",
+        "amount": 1,
+        "unit": "cup"
+      },
+      {
+        "item": "tea leaves",
+        "amount": 2,
+        "unit": "tsp"
+      },
+      {
+        "item": "sugar",
+        "amount": 2,
+        "unit": "tsp"
+      },
+      {
+        "item": "cardamom pods",
+        "amount": 2,
+        "unit": null
+      }
     ]
   },
   {
     "name": "Aloo Gobi",
+    "category": "Vegetarian",
     "servings": 4,
     "instructions": "Fry cumin in oil, add potato and cauliflower with turmeric, cover and cook until tender.",
     "ingredients": [
-      { "item": "potatoes", "amount": 3, "unit": null },
-      { "item": "cauliflower", "amount": 1, "unit": "head" },
-      { "item": "oil", "amount": 3, "unit": "tbsp" },
-      { "item": "cumin seeds", "amount": 1, "unit": "tsp" },
-      { "item": "turmeric", "amount": 0.5, "unit": "tsp" },
-      { "item": "salt", "amount": null, "unit": "to taste" }
+      {
+        "item": "potatoes",
+        "amount": 3,
+        "unit": null
+      },
+      {
+        "item": "cauliflower",
+        "amount": 1,
+        "unit": "head"
+      },
+      {
+        "item": "oil",
+        "amount": 3,
+        "unit": "tbsp"
+      },
+      {
+        "item": "cumin seeds",
+        "amount": 1,
+        "unit": "tsp"
+      },
+      {
+        "item": "turmeric",
+        "amount": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "item": "salt",
+        "amount": null,
+        "unit": "to taste"
+      }
     ]
   }
 ]

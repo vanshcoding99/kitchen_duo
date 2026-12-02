@@ -1,8 +1,9 @@
 function createCookRepository(db) {
-  async function create({ userId, recipeId, photoUrl, points }) {
+  async function create({ userId, recipeId, photoUrl, points, cookedAt }) {
     const result = await db.query(
-      'INSERT INTO cooks (user_id, recipe_id, photo_url, points) VALUES ($1, $2, $3, $4) RETURNING *',
-      [userId, recipeId, photoUrl, points]
+      `INSERT INTO cooks (user_id, recipe_id, photo_url, points, cooked_at)
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+      [userId, recipeId, photoUrl, points, cookedAt]
     );
     return result.rows[0];
   }
@@ -24,16 +25,27 @@ function createCookRepository(db) {
     return { cooks: Number(result.rows[0].cooks), totalPoints: Number(result.rows[0].points) };
   }
 
-  async function topCooks(limit) {
+  async function totalsByUser() {
     const result = await db.query(
-      `SELECT u.email AS email, COUNT(*) AS cooks, SUM(c.points) AS points
+      `SELECT c.user_id AS user_id, u.email AS email, COUNT(*) AS cooks, SUM(c.points) AS points
        FROM cooks c JOIN users u ON u.id = c.user_id
-       GROUP BY u.email
-       ORDER BY points DESC, cooks DESC, email ASC
-       LIMIT $1`,
-      [limit]
+       GROUP BY c.user_id, u.email`
     );
-    return result.rows;
+    return result.rows.map((row) => ({
+      userId: row.user_id,
+      email: row.email,
+      cooks: Number(row.cooks),
+      points: Number(row.points),
+    }));
+  }
+
+  async function historyForUser(userId) {
+    const result = await db.query(
+      `SELECT r.name AS name, c.points AS points, c.cooked_at AS cooked_at
+       FROM cooks c JOIN recipes r ON r.id = c.recipe_id WHERE c.user_id = $1`,
+      [userId]
+    );
+    return result.rows.map((row) => ({ label: row.name, points: row.points, at: row.cooked_at }));
   }
 
   async function cookDatesForUser(userId) {
@@ -49,7 +61,7 @@ function createCookRepository(db) {
     return result.rows;
   }
 
-  return { create, countForRecipe, summaryForUser, topCooks, cookDatesForUser, cooksSince };
+  return { create, countForRecipe, summaryForUser, totalsByUser, historyForUser, cookDatesForUser, cooksSince };
 }
 
 module.exports = { createCookRepository };

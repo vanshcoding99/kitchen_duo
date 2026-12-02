@@ -12,6 +12,8 @@ const { createHouseholdRepository } = require('./repositories/householdRepositor
 const { createGroceryService } = require('./services/groceryService');
 const { createRewardsService } = require('./services/rewardsService');
 const { createCommunityService } = require('./services/communityService');
+const { createWeeklyChallenge } = require('./services/weeklyChallenge');
+const { createChallengeRewardRepository } = require('./repositories/challengeRewardRepository');
 const { createStatsRepository } = require('./repositories/statsRepository');
 const { createUploadService } = require('./services/uploadService');
 const { createDiskStorage } = require('./storage/diskStorage');
@@ -67,15 +69,19 @@ function createApp({
     limits: config.limits,
     clock,
   });
-  const cookRepository = createCookRepository(db);
+  const weeklyChallenge = createWeeklyChallenge({ listChallenges: async () => config.challenges, clock });
   const rewardsService = createRewardsService({
-    cookRepository,
+    db,
     recipeRepository,
     rewards: config.rewards,
+    weeklyChallenge,
+    limits: config.limits,
+    clock,
   });
   const communityService = createCommunityService({
-    cookRepository,
-    challenges: config.challenges,
+    cookRepository: createCookRepository(db),
+    rewardRepository: createChallengeRewardRepository(db),
+    weeklyChallenge,
     leaderboardSize: config.limits.leaderboardSize,
     clock,
   });

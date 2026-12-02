@@ -3,6 +3,8 @@ const { createTestPool } = require('../helpers/testDb');
 
 const MEAL = {
   strMeal: 'Dal Tadka',
+  strCategory: 'Vegetarian',
+  strMealThumb: 'https://www.themealdb.com/images/media/meals/dal.jpg',
   strInstructions: 'Boil the dal. Make the tadka.',
   strIngredient1: 'Toor dal',
   strMeasure1: '1 cup',
@@ -41,9 +43,15 @@ describe('seedMeal', () => {
 
   test('saves the recipe and its ingredients', async () => {
     await expect(seedMeal(pool, MEAL)).resolves.toBe(true);
-    const recipes = await pool.query('SELECT name, servings, ingredients FROM recipes');
+    const recipes = await pool.query('SELECT name, servings, ingredients, category, image_url FROM recipes');
     const ingredients = await pool.query('SELECT item FROM ingredients ORDER BY id');
-    expect(recipes.rows[0]).toEqual({ name: 'Dal Tadka', servings: 4, ingredients: '1 cup Toor dal, 2 tbsp Ghee, to taste Salt' });
+    expect(recipes.rows[0]).toEqual({
+      name: 'Dal Tadka',
+      servings: 4,
+      ingredients: '1 cup Toor dal, 2 tbsp Ghee, to taste Salt',
+      category: 'Vegetarian',
+      image_url: 'https://www.themealdb.com/images/media/meals/dal.jpg',
+    });
     expect(ingredients.rows.map((row) => row.item)).toEqual(['Toor dal', 'Ghee', 'Salt']);
   });
 

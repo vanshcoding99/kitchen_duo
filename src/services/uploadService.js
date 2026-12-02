@@ -2,8 +2,6 @@ const crypto = require('crypto');
 const { ValidationError } = require('../errors');
 const { detectImageType } = require('./imageType');
 
-const PUBLIC_PATH = '/uploads';
-
 function createUploadService({ storage }) {
   async function saveImage(buffer) {
     const type = detectImageType(buffer);
@@ -12,11 +10,10 @@ function createUploadService({ storage }) {
     }
     // A random name means two people can never overwrite each other's photo.
     const name = `${crypto.randomUUID()}.${type.extension}`;
-    await storage.save(name, buffer);
-    return { url: `${PUBLIC_PATH}/${name}` };
+    return { url: await storage.save(name, buffer, type.mime) };
   }
 
   return { saveImage };
 }
 
-module.exports = { createUploadService, PUBLIC_PATH };
+module.exports = { createUploadService };

@@ -78,7 +78,10 @@ describe('GET /recipes/:id', () => {
       image_url: 'https://www.themealdb.com/images/media/meals/dal.jpg',
       instructions: 'Boil the dal.',
     });
-    expect(response.body.ingredients).toEqual([{ item: 'toor dal', amount: '1', unit: 'cup' }]);
+    expect(response.body.ingredients).toHaveLength(1);
+    expect(response.body.ingredients[0]).toMatchObject({ item: 'toor dal', unit: 'cup' });
+    // Postgres returns NUMERIC as text and the in-memory test database as a number.
+    expect(Number(response.body.ingredients[0].amount)).toBe(1);
   });
 
   test('returns 404 for a recipe that does not exist', async () => {

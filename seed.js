@@ -29,8 +29,9 @@ async function seedMeal(pool, meal) {
   try {
     await client.query('BEGIN');
     const recipe = await client.query(
-      'INSERT INTO recipes (name, servings, ingredients, instructions) VALUES ($1, $2, $3, $4) RETURNING id',
-      [meal.strMeal, SEEDED_SERVINGS, summary, meal.strInstructions]
+      `INSERT INTO recipes (name, servings, ingredients, instructions, category, image_url)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [meal.strMeal, SEEDED_SERVINGS, summary, meal.strInstructions, meal.strCategory || null, meal.strMealThumb || null]
     );
     for (const ingredient of ingredients) {
       await client.query(

@@ -1,6 +1,7 @@
 const { NotFoundError } = require('../errors');
 const { scaleIngredients } = require('./scaler');
 const { splitSteps } = require('./cookingSteps');
+const { parseRecipeQuery, filterRecipes, listCategories } = require('./recipeFilter');
 const { parseId, parseServings, validateRecipeInput, validateIngredientInput } = require('./validation');
 
 const RECIPE_LIST_KEY = 'recipes';
@@ -14,7 +15,7 @@ function createRecipeService({ recipeRepository, cache, limits }) {
     return recipe;
   }
 
-  async function listRecipes() {
+  async function loadAll() {
     const cached = cache.get(RECIPE_LIST_KEY);
     if (cached !== undefined) {
       return { recipes: cached, fromCache: true };
@@ -22,6 +23,24 @@ function createRecipeService({ recipeRepository, cache, limits }) {
     const recipes = await recipeRepository.findAll();
     cache.set(RECIPE_LIST_KEY, recipes);
     return { recipes, fromCache: false };
+  }
+
+  async function listRecipes(query = {}) {
+    const filters = parseRecipeQuery(query, limits);
+    const { recipes, fromCache } = await loadAll();
+    return { recipes: filterRecipes(recipes, filters), fromCache };
+  }
+
+  async function getCategories() {
+    const { recipes } = await loadAll();
+    return listCategories(recipes);
+  }
+
+  async function getRecipe(idParam) {
+    const id = parseId(idParam);
+    const recipe = await findRecipeOrThrow(id);
+    const ingredients = await recipeRepository.findIngredients(id);
+    return { ...recipe, ingredients };
   }
 
   async function addRecipe(body) {
@@ -67,7 +86,7 @@ function createRecipeService({ recipeRepository, cache, limits }) {
     return recipeRepository.addIngredient(recipeId, input);
   }
 
-  return { listRecipes, addRecipe, getScaledRecipe, getCookingGuide, addIngredient };
+  return { listRecipes, getCategories, getRecipe, addRecipe, getScaledRecipe, getCookingGuide, addIngredient };
 }
 
 module.exports = { createRecipeService };

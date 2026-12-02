@@ -5,8 +5,8 @@ function createRecipeRouter({ recipeService, adminKey }) {
   const router = express.Router();
   const adminOnly = requireAdminKey(adminKey);
 
-  router.get('/recipes', async (_req, res) => {
-    const { recipes, fromCache } = await recipeService.listRecipes();
+  router.get('/recipes', async (req, res) => {
+    const { recipes, fromCache } = await recipeService.listRecipes(req.query);
     res.set('X-Cache', fromCache ? 'HIT' : 'MISS');
     res.json(recipes);
   });
@@ -14,6 +14,15 @@ function createRecipeRouter({ recipeService, adminKey }) {
   router.post('/recipes', adminOnly, async (req, res) => {
     const recipe = await recipeService.addRecipe(req.body);
     res.status(201).json(recipe);
+  });
+
+  // Registered before /recipes/:id so "categories" is not read as a recipe id.
+  router.get('/recipes/categories', async (_req, res) => {
+    res.json(await recipeService.getCategories());
+  });
+
+  router.get('/recipes/:id', async (req, res) => {
+    res.json(await recipeService.getRecipe(req.params.id));
   });
 
   router.get('/recipes/:id/scaled', async (req, res) => {

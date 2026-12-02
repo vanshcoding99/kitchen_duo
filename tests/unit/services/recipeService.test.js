@@ -45,6 +45,8 @@ describe('addRecipe', () => {
       servings: LIMITS.defaultServings,
       ingredients: null,
       instructions: null,
+      category: null,
+      imageUrl: null,
     });
     expect(saved.id).toBe(2);
     const afterAdd = await service.listRecipes();

@@ -8,6 +8,7 @@ const { createHouseholdService } = require('./services/householdService');
 const { createMealPlanService } = require('./services/mealPlanService');
 const { createMealPlanRepository } = require('./repositories/mealPlanRepository');
 const { createMealPlanRouter } = require('./routes/mealPlanRoutes');
+const { createDashboardService } = require('./services/dashboardService');
 const { createHouseholdRepository } = require('./repositories/householdRepository');
 const { createGroceryService } = require('./services/groceryService');
 const { createRewardsService } = require('./services/rewardsService');
@@ -103,6 +104,13 @@ function createApp({
     leaderboardSize: config.limits.leaderboardSize,
     clock,
   });
+  const dashboardService = createDashboardService({
+    mealPlanService,
+    communityService,
+    householdService,
+    cookRepository: createCookRepository(db),
+    clock,
+  });
   const checklistService = createChecklistService({
     checklistRepository: createChecklistRepository(db),
     limits: config.limits,
@@ -125,7 +133,7 @@ function createApp({
     })
   );
   app.use(createGroceryRouter({ groceryService }));
-  app.use(createMealPlanRouter({ mealPlanService, authService }));
+  app.use(createMealPlanRouter({ mealPlanService, dashboardService, authService }));
   app.use(createCookRouter({ rewardsService, authService }));
   app.use(createCommunityRouter({ communityService, authService }));
   app.use(createChecklistRouter({ checklistService, authService }));

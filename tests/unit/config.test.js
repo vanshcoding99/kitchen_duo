@@ -78,4 +78,14 @@ describe('loadConfig', () => {
   test('has no admin emails by default', () => {
     expect(loadConfig(REQUIRED).adminEmails).toEqual([]);
   });
+
+  test('turns on Supabase photo storage only when both its settings are given', () => {
+    expect(loadConfig(REQUIRED).supabase).toBeNull();
+    const config = loadConfig({ ...REQUIRED, SUPABASE_URL: 'https://abc.supabase.co/', SUPABASE_SERVICE_KEY: 'k' });
+    expect(config.supabase).toEqual({ url: 'https://abc.supabase.co', serviceKey: 'k', bucket: 'photos' });
+  });
+
+  test('refuses half of the Supabase settings', () => {
+    expect(() => loadConfig({ ...REQUIRED, SUPABASE_URL: 'https://abc.supabase.co' })).toThrow(/SUPABASE_SERVICE_KEY/);
+  });
 });

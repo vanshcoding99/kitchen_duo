@@ -16,7 +16,7 @@ const { createWeeklyChallenge } = require('./services/weeklyChallenge');
 const { createChallengeRewardRepository } = require('./repositories/challengeRewardRepository');
 const { createStatsRepository } = require('./repositories/statsRepository');
 const { createUploadService } = require('./services/uploadService');
-const { createDiskStorage } = require('./storage/diskStorage');
+const { createStorage } = require('./storage');
 const { createChecklistService } = require('./services/checklistService');
 const { createChecklistRepository } = require('./repositories/checklistRepository');
 const { createRecipeRepository } = require('./repositories/recipeRepository');
@@ -48,7 +48,7 @@ function createApp({
   logger = console,
   cache = new TtlCache({ ttlMs: config.cacheTtlMs }),
   clock = () => new Date(),
-  storage = createDiskStorage(config.uploadDir),
+  storage = createStorage(config),
 }) {
   const recipeRepository = createRecipeRepository(db);
   const authService = createAuthService(config);

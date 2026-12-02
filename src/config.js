@@ -9,6 +9,7 @@ const DEFAULTS = Object.freeze({
   bcryptRounds: 10,
   tokenExpiry: '7d',
   uploadDir: path.join(__dirname, '..', 'uploads'),
+  photoBucket: 'photos',
 });
 
 // bcrypt below 4 rounds is refused by the library; above 15 makes login too slow.
@@ -79,6 +80,23 @@ function readEmailList(raw) {
   return Object.freeze(emails.filter((email) => email !== ''));
 }
 
+// Photos go to Supabase Storage when both settings are given, otherwise to the server disk.
+function readSupabase(env) {
+  const hasUrl = Boolean(env.SUPABASE_URL);
+  const hasKey = Boolean(env.SUPABASE_SERVICE_KEY);
+  if (hasUrl !== hasKey) {
+    throw new ConfigError('Set both SUPABASE_URL and SUPABASE_SERVICE_KEY, or neither');
+  }
+  if (!hasUrl) {
+    return null;
+  }
+  return Object.freeze({
+    url: env.SUPABASE_URL.replace(/\/+$/, ''),
+    serviceKey: env.SUPABASE_SERVICE_KEY,
+    bucket: env.SUPABASE_BUCKET || DEFAULTS.photoBucket,
+  });
+}
+
 function loadConfig(env = process.env) {
   const missing = REQUIRED_KEYS.filter((key) => !env[key]);
   if (missing.length > 0) {
@@ -97,6 +115,7 @@ function loadConfig(env = process.env) {
     bcryptRounds: readInteger(env, 'BCRYPT_ROUNDS', DEFAULTS.bcryptRounds, BCRYPT_ROUNDS_RANGE),
     tokenExpiry: env.TOKEN_EXPIRY || DEFAULTS.tokenExpiry,
     uploadDir: env.UPLOAD_DIR || DEFAULTS.uploadDir,
+    supabase: readSupabase(env),
     limits: LIMITS,
     rewards: REWARDS,
     challenges: CHALLENGES,

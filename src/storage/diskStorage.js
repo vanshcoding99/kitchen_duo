@@ -1,18 +1,17 @@
 const fs = require('fs/promises');
 const path = require('path');
+const { assertSafeName } = require('./safeName');
 
-const SAFE_NAME = /^[\w-]+\.\w+$/;
+const PUBLIC_PATH = '/uploads';
 
-// Keeps uploaded files in a folder on the server's disk.
-// Note: free hosts such as Render wipe the disk on every deploy, so a real launch
-// would swap this for cloud storage. The upload service only needs a save(name, buffer) function.
+// Keeps uploaded files in a folder on the server's disk. Good for local runs and the demo;
+// free hosts such as Render wipe the disk on every deploy, so production uses Supabase Storage.
 function createDiskStorage(directory) {
   async function save(name, buffer) {
-    if (!SAFE_NAME.test(name)) {
-      throw new Error('Invalid file name');
-    }
+    assertSafeName(name);
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(path.join(directory, name), buffer);
+    return `${PUBLIC_PATH}/${name}`;
   }
 
   return { save };

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week plan - Kitchen Duo</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+  <main id="page">
+    <h1>Dinners this week</h1>
+    <p class="lede" id="kitchen-line">Plan one dinner a day. Everyone in your kitchen sees the same week.</p>
+
+    <div class="row" style="align-items:center;margin-bottom:16px">
+      <button type="button" class="quiet" id="previous-week" style="margin:0">Previous week</button>
+      <h2 id="week-label" style="margin:0;text-align:center"></h2>
+      <button type="button" class="quiet" id="next-week" style="margin:0">Next week</button>
+    </div>
+    <div class="week" id="week" role="group" aria-label="Days of the week"></div>
+
+    <div class="panel plan" id="editor" style="margin-top:16px" hidden>
+      <h2 id="editor-title"></h2>
+      <p id="editor-current" class="muted"></p>
+      <form id="dinner-form" class="row">
+        <div>
+          <label for="recipe">Dinner</label>
+          <select id="recipe" required></select>
+        </div>
+        <div style="flex:0 0 120px">
+          <label for="servings">Servings</label>
+          <input id="servings" type="number" min="1" max="100" value="2" required>
+        </div>
+        <button type="submit">Save dinner</button>
+        <button type="button" class="danger" id="remove-dinner">Remove</button>
+      </form>
+      <p id="editor-message" class="message" role="alert"></p>
+    </div>
+
+    <section>
+      <h2>Shopping list for this week</h2>
+      <p class="muted">Built from the dinners above and updated whenever the plan changes.</p>
+      <div class="panel">
+        <p id="grocery-empty" class="muted">Plan a dinner to see what to buy.</p>
+        <table id="grocery" hidden>
+          <thead><tr><th scope="col">Item</th><th scope="col">Amount</th><th scope="col">For</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button type="button" class="main-action" id="share-list" hidden>Share as a checklist</button>
+        <p id="share-message" class="message"></p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="plan.js"></script>
+</body>
+</html>

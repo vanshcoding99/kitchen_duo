@@ -1,25 +1,25 @@
-import { api, el, showMessage } from './api.js';
-import { describeIngredient } from './format.js';
+import { api, describeIngredient, el, fillRecipeSelect, getToken, showMessage } from './api.js';
+import { startPage } from './layout.js';
 
 const recipeSelect = document.getElementById('recipe');
 const servingsInput = document.getElementById('servings');
-const message = document.getElementById('message');
-const guide = document.getElementById('guide');
 const stepText = document.getElementById('step');
 const previousButton = document.getElementById('previous');
 const nextButton = document.getElementById('next');
+const logForm = document.getElementById('log-form');
 
 let steps = [];
 let stepIndex = 0;
+let cookingRecipeId = null;
 
 function renderStep() {
   const total = steps.length;
   if (total === 0) {
-    stepText.textContent = 'This recipe has no method yet.';
+    stepText.textContent = 'This recipe has no method yet. Cook it your way, then log it below.';
     previousButton.disabled = true;
     nextButton.disabled = true;
     document.getElementById('progress-text').textContent = '';
-    document.getElementById('progress-bar').style.width = '0%';
+    logForm.hidden = getToken() === null;
     return;
   }
   const isLast = stepIndex === total - 1;
@@ -27,62 +27,60 @@ function renderStep() {
   document.getElementById('progress-text').textContent = `Step ${stepIndex + 1} of ${total}`;
   document.getElementById('progress-bar').style.width = `${((stepIndex + 1) / total) * 100}%`;
   previousButton.disabled = stepIndex === 0;
-  nextButton.textContent = isLast ? 'Finished' : 'Next step';
   nextButton.disabled = isLast;
+  nextButton.textContent = isLast ? 'Last step' : 'Next step';
+  logForm.hidden = !isLast || getToken() === null;
 }
 
 function renderIngredients(ingredients) {
   const list = document.getElementById('ingredients');
   list.textContent = '';
   ingredients.forEach((ingredient, index) => {
-    const id = `ingredient-${index}`;
-    const box = document.createElement('input');
+    const box = el('input');
     box.type = 'checkbox';
-    box.id = id;
+    box.id = `ingredient-${index}`;
     const label = el('label', describeIngredient(ingredient));
-    label.htmlFor = id;
-    label.style.margin = '0';
-    label.style.fontWeight = '400';
+    label.htmlFor = box.id;
     box.addEventListener('change', () => label.classList.toggle('done', box.checked));
-    const item = document.createElement('li');
+    const item = el('li');
     item.append(box, label);
     list.appendChild(item);
   });
 }
 
 async function startCooking() {
-  if (!recipeSelect.value) {
-    showMessage(message, 'Pick a recipe first.', true);
-    return;
-  }
+  const message = document.getElementById('message');
   try {
-    const servings = encodeURIComponent(servingsInput.value);
-    const data = await api(`/recipes/${recipeSelect.value}/cook?servings=${servings}`);
+    const guide = await api(`/recipes/${recipeSelect.value}/cook?servings=${encodeURIComponent(servingsInput.value)}`);
     message.textContent = '';
-    document.getElementById('title').textContent = `${data.name} for ${data.servings} servings`;
-    renderIngredients(data.ingredients);
-    steps = data.steps;
+    cookingRecipeId = Number(recipeSelect.value);
+    document.getElementById('title').textContent = `${guide.name} for ${guide.servings}`;
+    renderIngredients(guide.ingredients);
+    steps = guide.steps;
     stepIndex = 0;
-    guide.hidden = false;
+    document.getElementById('guide').hidden = false;
+    document.getElementById('log-message').textContent = '';
     renderStep();
   } catch (error) {
-    guide.hidden = true;
+    document.getElementById('guide').hidden = true;
     showMessage(message, error.message, true);
   }
 }
 
-async function loadRecipes() {
+async function logCook(event) {
+  event.preventDefault();
+  const message = document.getElementById('log-message');
   try {
-    const recipes = await api('/recipes');
-    for (const recipe of recipes) {
-      const option = el('option', recipe.name);
-      option.value = recipe.id;
-      recipeSelect.appendChild(option);
+    const file = document.getElementById('photo').files[0];
+    let photoUrl;
+    if (file) {
+      const saved = await api('/uploads', { method: 'POST', body: file, headers: { 'Content-Type': file.type }, raw: true });
+      photoUrl = saved.url;
     }
-    const wanted = new URLSearchParams(window.location.search).get('id');
-    if (wanted) {
-      recipeSelect.value = wanted;
-    }
+    const result = await api('/cooks', { method: 'POST', body: { recipeId: cookingRecipeId, photoUrl } });
+    const bonus = result.challengeBonus > 0 ? ` and ${result.challengeBonus} challenge bonus points` : '';
+    showMessage(message, `Logged. You earned ${result.pointsEarned} points${bonus}. Total: ${result.totalPoints}.`);
+    logForm.querySelector('button').disabled = true;
   } catch (error) {
     showMessage(message, error.message, true);
   }
@@ -97,4 +95,13 @@ nextButton.addEventListener('click', () => {
   renderStep();
 });
 document.getElementById('start').addEventListener('click', startCooking);
-loadRecipes();
+logForm.addEventListener('submit', logCook);
+
+await startPage();
+fillRecipeSelect(recipeSelect, await api('/recipes'));
+const params = new URLSearchParams(window.location.search);
+if (params.get('id')) {
+  recipeSelect.value = params.get('id');
+  servingsInput.value = params.get('servings') || servingsInput.value;
+  await startCooking();
+}

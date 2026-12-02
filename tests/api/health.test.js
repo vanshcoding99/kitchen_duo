@@ -55,6 +55,6 @@ describe('health and error handling', () => {
     const { app } = buildTestApp();
     const response = await request(app).get('/');
     expect(response.status).toBe(200);
-    expect(response.text).toContain('<title>Kitchen Duo</title>');
+    expect(response.text).toContain('<title>Recipes - Kitchen Duo</title>');
   });
 });

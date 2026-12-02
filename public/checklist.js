@@ -1,22 +1,20 @@
 import { api, el, showMessage } from './api.js';
+import { startPage } from './layout.js';
 
 const POLL_MS = 4000;
 const message = document.getElementById('message');
-const listBox = document.getElementById('list-box');
 const list = document.getElementById('list');
 
 let currentCode = null;
 let pollTimer = null;
 
 function renderItem(item) {
-  const box = document.createElement('input');
+  const box = el('input');
   box.type = 'checkbox';
   box.id = `item-${item.id}`;
   box.checked = item.checked;
   const label = el('label', item.text, item.checked ? 'done' : '');
   label.htmlFor = box.id;
-  label.style.margin = '0';
-  label.style.fontWeight = '400';
   box.addEventListener('change', async () => {
     try {
       await api(`/checklists/${currentCode}/items/${item.id}`, { method: 'PATCH', body: { checked: box.checked } });
@@ -26,23 +24,20 @@ function renderItem(item) {
       showMessage(message, error.message, true);
     }
   });
-  const row = document.createElement('li');
+  const row = el('li');
   row.append(box, label);
   return row;
 }
 
-function renderList(data) {
-  document.getElementById('list-title').textContent = data.title;
-  document.getElementById('list-code').textContent = data.code;
-  list.textContent = '';
-  for (const item of data.items) {
-    list.appendChild(renderItem(item));
-  }
-}
-
 async function loadList() {
   try {
-    renderList(await api(`/checklists/${currentCode}`));
+    const data = await api(`/checklists/${currentCode}`);
+    document.getElementById('list-title').textContent = data.title;
+    document.getElementById('list-code').textContent = data.code;
+    list.textContent = '';
+    for (const item of data.items) {
+      list.appendChild(renderItem(item));
+    }
     message.textContent = '';
   } catch (error) {
     showMessage(message, error.message, true);
@@ -51,14 +46,14 @@ async function loadList() {
 
 function openList(code) {
   currentCode = code.trim().toLowerCase();
-  listBox.hidden = false;
+  document.getElementById('list-box').hidden = false;
   clearInterval(pollTimer);
   loadList();
   pollTimer = setInterval(loadList, POLL_MS);
-  window.history.replaceState(null, '', `?code=${currentCode}`);
+  window.history.replaceState(null, '', `?code=${encodeURIComponent(currentCode)}`);
 }
 
-async function createList(event) {
+document.getElementById('create-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const items = document.getElementById('items').value.split('\n').map((line) => line.trim()).filter(Boolean);
   try {
@@ -66,13 +61,19 @@ async function createList(event) {
       method: 'POST',
       body: { title: document.getElementById('title').value, items },
     });
+    event.target.reset();
     openList(created.code);
   } catch (error) {
-    showMessage(message, error.message, true);
+    showMessage(message, error.status === 401 ? 'Log in first to start a list.' : error.message, true);
   }
-}
+});
 
-async function addItem(event) {
+document.getElementById('open-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  openList(document.getElementById('code').value);
+});
+
+document.getElementById('add-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const input = document.getElementById('new-item');
   try {
@@ -82,12 +83,9 @@ async function addItem(event) {
   } catch (error) {
     showMessage(message, error.message, true);
   }
-}
+});
 
-document.getElementById('create-form').addEventListener('submit', createList);
-document.getElementById('add-form').addEventListener('submit', addItem);
-document.getElementById('open').addEventListener('click', () => openList(document.getElementById('code').value));
-
+await startPage();
 const codeFromLink = new URLSearchParams(window.location.search).get('code');
 if (codeFromLink) {
   openList(codeFromLink);

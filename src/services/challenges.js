@@ -1,13 +1,8 @@
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const MS_PER_WEEK = 7 * MS_PER_DAY;
+const { weekStart } = require('./dates');
+
+const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 // A Monday, used to count whole weeks so each week gets the next challenge in the list.
 const FIRST_MONDAY = Date.UTC(1970, 0, 5);
-
-function weekStart(date) {
-  const day = new Date(date);
-  const daysSinceMonday = (day.getUTCDay() + 6) % 7;
-  return new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() - daysSinceMonday));
-}
 
 function challengeForWeek(date, challenges) {
   const weeksSinceStart = Math.round((weekStart(date).getTime() - FIRST_MONDAY) / MS_PER_WEEK);

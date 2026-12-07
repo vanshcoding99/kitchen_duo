@@ -9,13 +9,19 @@
 <body>
   <header class="site-header" id="site-header"></header>
   <main id="page">
-    <h1 id="greeting">Dashboard</h1>
-    <p class="lede" id="kitchen-line">Your week at a glance.</p>
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Your week</p>
+        <h1 id="greeting">Dashboard</h1>
+        <p class="lede" id="kitchen-line">Your week at a glance.</p>
+      </div>
+      <div class="page-art" data-art="POT"></div>
+    </header>
 
     <div class="grid two" id="stats">
-      <div class="panel"><div class="stat" id="planned">0</div><div class="stat-label">dinners planned this week</div></div>
-      <div class="panel"><div class="stat" id="cooks">0</div><div class="stat-label" id="points-line">cooks this week</div></div>
-      <div class="panel"><div class="stat" id="streak">0</div><div class="stat-label" id="streak-line">day streak</div></div>
+      <div class="panel stat-card tomato"><div class="stat-icon" data-art="CALENDAR"></div><div class="stat" id="planned">0</div><div class="stat-label">dinners planned this week</div></div>
+      <div class="panel stat-card saffron"><div class="stat-icon" data-art="POT"></div><div class="stat" id="cooks">0</div><div class="stat-label" id="points-line">cooks this week</div></div>
+      <div class="panel stat-card basil"><div class="stat-icon" data-art="FLAME"></div><div class="stat" id="streak">0</div><div class="stat-label" id="streak-line">day streak</div></div>
     </div>
 
     <section>
@@ -26,7 +32,8 @@
     </section>
 
     <section class="grid two">
-      <div class="panel alert">
+      <div class="panel alert challenge">
+        <div class="corner-art" data-art="TROPHY"></div>
         <h2>Weekly challenge</h2>
         <p id="challenge-title"></p>
         <div class="bar"><div id="challenge-bar"></div></div>
@@ -35,7 +42,7 @@
       <div class="panel">
         <h2>Your kitchen</h2>
         <p class="muted">Share this code so someone can join your kitchen and plan with you.</p>
-        <div class="code" id="invite-code"></div>
+        <div class="code-ticket"><span class="code" id="invite-code"></span></div>
         <ul id="members"></ul>
         <form id="join-form" class="row">
           <div>

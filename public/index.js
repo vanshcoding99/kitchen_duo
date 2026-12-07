@@ -1,5 +1,7 @@
 import { api, describeIngredient, el, showMessage } from './api.js';
 import { askConfirm, startPage } from './layout.js';
+import { dishArt } from './art.js';
+import { parallax } from './fx.js';
 
 const MAX_SERVINGS = 100;
 const SEARCH_DELAY_MS = 250;
@@ -49,6 +51,10 @@ function renderList(recipes) {
   for (const recipe of recipes) {
     const button = el('button', recipe.name);
     button.type = 'button';
+    button.dataset.id = String(recipe.id);
+    const thumb = el('span', '', 'thumb');
+    thumb.innerHTML = dishArt(recipe.name, recipe.category);
+    button.prepend(thumb);
     button.setAttribute('aria-pressed', String(selected !== null && selected.id === recipe.id));
     if (recipe.category) {
       button.appendChild(el('span', recipe.category, 'category'));
@@ -65,7 +71,7 @@ async function selectRecipe(id) {
     selected = await api(`/recipes/${id}`);
     servings = selected.servings;
     for (const button of recipeList.querySelectorAll('button')) {
-      button.setAttribute('aria-pressed', String(button.firstChild.textContent === selected.name));
+      button.setAttribute('aria-pressed', String(button.dataset.id === String(selected.id)));
     }
     await renderDetail();
   } catch (error) {
@@ -106,10 +112,14 @@ async function renderDetail() {
     photo.src = selected.image_url;
     photo.alt = `A plate of ${selected.name}`;
     detail.appendChild(photo);
+  } else {
+    const art = el('div', '', 'recipe-art');
+    art.innerHTML = dishArt(selected.name, selected.category);
+    detail.appendChild(art);
   }
   detail.append(el('h2', selected.name));
   if (selected.category) {
-    detail.appendChild(el('p', selected.category, 'muted'));
+    detail.appendChild(el('p', selected.category, 'tag'));
   }
   const servingsRow = el('div', '', 'row');
   servingsRow.style.alignItems = 'center';
@@ -252,5 +262,6 @@ categorySelect.addEventListener('change', loadRecipes);
 document.getElementById('make-list').addEventListener('click', makeQuickList);
 
 user = await startPage();
+parallax(document.getElementById('hero'));
 await loadCategories();
 await loadRecipes();

@@ -9,8 +9,14 @@
 <body>
   <header class="site-header" id="site-header"></header>
   <main class="narrow">
-    <h1>Cooking mode</h1>
-    <p class="lede">One step at a time, in big text, so you can read it from the stove.</p>
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Cooking mode</p>
+        <h1>Cooking mode</h1>
+        <p class="lede">One step at a time, in big text, so you can read it from the stove.</p>
+      </div>
+      <div class="page-art" data-art="FLAME"></div>
+    </header>
 
     <div class="panel" id="picker">
       <div class="row">
@@ -36,14 +42,15 @@
       <div class="panel plan" style="margin-top:16px">
         <p class="muted" id="progress-text"></p>
         <div class="bar"><div id="progress-bar"></div></div>
-        <p class="step-card" id="step" aria-live="polite"></p>
+        <div class="step-wrap"><div class="step-steam" aria-hidden="true" data-art="CHAI"></div><p class="step-card" id="step" aria-live="polite"></p></div>
         <div class="row">
           <button id="previous" class="quiet" type="button">Back</button>
           <button id="next" type="button">Next step</button>
         </div>
       </div>
 
-      <form class="panel alert" id="log-form" style="margin-top:16px" hidden>
+      <form class="panel alert has-corner" id="log-form" style="margin-top:16px" hidden>
+        <div class="corner-art" data-art="CAMERA"></div>
         <h2>Done? Log it</h2>
         <p class="muted">Logging a cook earns points. A photo earns 5 more.</p>
         <label for="photo">Photo (optional, PNG, JPEG or WebP up to 2 MB)</label>

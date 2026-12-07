@@ -8,29 +8,85 @@
 </head>
 <body>
   <header class="site-header" id="site-header"></header>
-  <main>
-    <h1>What are we cooking?</h1>
-    <p class="lede">Search the recipes, scale one to the number of people eating, then add it to this week's plan or start cooking.</p>
-
-    <div class="grid split">
-      <div class="panel">
-        <label for="search" style="margin-top:0">Search by dish or ingredient</label>
-        <input id="search" type="search" placeholder="paneer, dal, rice..." maxlength="60" autocomplete="off">
-        <label for="category">Category</label>
-        <select id="category"><option value="">All categories</option></select>
-        <p class="muted small" id="count" aria-live="polite"></p>
-        <ul class="recipe-list" id="recipes"></ul>
+  <main class="landing">
+    <section class="hero" id="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span> Dinner for two, sorted</p>
+        <h1>Dinner, <em>decided.</em><br>Cooked <span class="squiggle">together.</span></h1>
+        <p class="lede">Pick a dish, scale it to whoever is hungry, plan the week with your kitchen buddy, and turn every cook into points. No ads. No emulsions.</p>
+        <div class="hero-actions">
+          <a class="button main-action big" href="#browse">Find tonight's dinner</a>
+          <a class="button quiet big" href="plan.html">Plan the week</a>
+        </div>
+        <ul class="hero-proof" aria-label="What you get">
+          <li><strong>1 to 100</strong> servings, scaled</li>
+          <li><strong>7</strong> dinners, one shared plan</li>
+          <li><strong>+25</strong> challenge bonus</li>
+        </ul>
       </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-blob"></div>
+        <div class="hero-ring"></div>
+        <div class="hero-pot" data-depth="0.4" data-art="POT"></div>
+        <div class="float f1" data-depth="1.4" data-art="CHILI"></div>
+        <div class="float f2" data-depth="1" data-art="TOMATO"></div>
+        <div class="float f3" data-depth="1.8" data-art="LEAF"></div>
+        <div class="float f4" data-depth="1.2" data-art="GARLIC"></div>
+        <div class="float f5" data-depth="2" data-art="LEMON"></div>
+        <div class="float f6" data-depth="0.8" data-art="ONION"></div>
+        <div class="sticker s1">Serves<br><strong>1 → 100</strong></div>
+        <div class="sticker s2">🔥 Keep the<br><strong>streak</strong></div>
+      </div>
+    </section>
 
-      <article class="panel plan" id="detail" aria-live="polite">
-        <h2>Pick a recipe</h2>
-        <p class="muted">Choose a dish from the list to see its ingredients for the number of people you are feeding.</p>
-      </article>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Paneer Butter Masala</span><span>✦</span><span>Dal Tadka</span><span>✦</span><span>Jeera Rice</span><span>✦</span><span>Chana Masala</span><span>✦</span><span>Masala Chai</span><span>✦</span><span>Aloo Gobi</span><span>✦</span>
+        <span>Paneer Butter Masala</span><span>✦</span><span>Dal Tadka</span><span>✦</span><span>Jeera Rice</span><span>✦</span><span>Chana Masala</span><span>✦</span><span>Masala Chai</span><span>✦</span><span>Aloo Gobi</span><span>✦</span>
+      </div>
     </div>
 
-    <section>
-      <h2>Quick grocery list</h2>
-      <p class="muted">No account needed. Add a few dishes at their servings and get one combined shopping list. Matching items are added up, even across cups and millilitres.</p>
+    <section class="features" aria-label="How it works">
+      <article class="feature tomato"><div class="feature-art" data-art="SCALE"></div><h3>Scale it</h3><p>Cooking for 2 or 20? Every amount changes with the servings.</p></article>
+      <article class="feature saffron"><div class="feature-art" data-art="CALENDAR"></div><h3>Plan it</h3><p>One dinner a day, shared with everyone in your kitchen.</p></article>
+      <article class="feature basil"><div class="feature-art" data-art="BASKET"></div><h3>Shop it</h3><p>The week's list builds itself. Cups and millilitres add up.</p></article>
+      <article class="feature plum"><div class="feature-art" data-art="TROPHY"></div><h3>Cook &amp; win</h3><p>Points, streaks and a weekly challenge. Dinner, but competitive.</p></article>
+    </section>
+
+    <section id="browse" class="browse">
+      <div class="section-head">
+        <p class="eyebrow">The menu</p>
+        <h2>What are we cooking?</h2>
+        <p class="lede">Search the recipes, scale one to the number of people eating, then add it to this week's plan or start cooking.</p>
+      </div>
+
+      <div class="grid split">
+        <div class="panel">
+          <label for="search" style="margin-top:0">Search by dish or ingredient</label>
+          <input id="search" type="search" placeholder="paneer, dal, rice..." maxlength="60" autocomplete="off">
+          <label for="category">Category</label>
+          <select id="category"><option value="">All categories</option></select>
+          <p class="muted small" id="count" aria-live="polite"></p>
+          <ul class="recipe-list" id="recipes"></ul>
+        </div>
+
+        <article class="panel plan" id="detail" aria-live="polite">
+          <div class="empty-art" data-art="POT"></div>
+          <h2>Pick a recipe</h2>
+          <p class="muted">Choose a dish from the list to see its ingredients for the number of people you are feeding.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="quick">
+      <div class="section-head with-art">
+        <div class="head-art" data-art="BASKET"></div>
+        <div>
+          <p class="eyebrow">No account needed</p>
+          <h2>Quick grocery list</h2>
+        </div>
+      </div>
+      <p class="muted">Add a few dishes at their servings and get one combined shopping list. Matching items are added up, even across cups and millilitres.</p>
       <div class="panel">
         <ul id="quick-plan" class="check-list"></ul>
         <p id="quick-empty" class="muted">Pick a recipe above, then press "Add to quick list".</p>

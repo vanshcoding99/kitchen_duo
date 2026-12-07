@@ -1,4 +1,6 @@
 import { api, el, getToken, setToken } from './api.js';
+import { INGREDIENTS, LOGO, placeArt } from './art.js';
+import { celebrateOnSuccess, replayOnChange, revealOnScroll, rippleButtons, stickyHeader, watchStats } from './fx.js';
 
 const LINKS = [
   ['index.html', 'Recipes'],
@@ -9,12 +11,6 @@ const LINKS = [
   ['checklist.html', 'Checklist'],
   ['admin.html', 'Admin'],
 ];
-
-// Two plates side by side, one blue and one red: the two people sharing a kitchen.
-const MARK = `<svg viewBox="0 0 40 28" aria-hidden="true">
-  <circle cx="14" cy="14" r="12" fill="#2f5bea"/>
-  <circle cx="26" cy="14" r="12" fill="#d62828" stroke="#000" stroke-width="2.5"/>
-</svg>`;
 
 function currentPage() {
   const file = window.location.pathname.split('/').pop();
@@ -60,8 +56,8 @@ export async function startPage() {
   const bar = el('div', '', 'header-bar');
   const brand = el('a', '', 'brand');
   brand.href = 'index.html';
-  brand.innerHTML = MARK;
-  brand.append('Kitchen Duo');
+  brand.innerHTML = `${LOGO}<span class="wordmark">Kitchen <em>Duo</em></span>`;
+  brand.setAttribute('aria-label', 'Kitchen Duo home');
   const nav = el('nav', '', 'site-nav');
   nav.setAttribute('aria-label', 'Main');
   for (const [href, label] of LINKS) {
@@ -74,18 +70,53 @@ export async function startPage() {
   }
   bar.append(brand, nav, accountArea(user));
   header.appendChild(bar);
+  decorate();
   return user;
+}
+
+// A warm footer with a row of bobbing ingredients, shared by every page.
+function footer() {
+  const foot = el('footer', '', 'site-footer');
+  const parade = el('div', '', 'parade');
+  parade.setAttribute('aria-hidden', 'true');
+  parade.innerHTML = INGREDIENTS.map((art, index) => `<span style="--i:${index}">${art}</span>`).join('');
+  const inner = el('div', '', 'footer-inner');
+  const brand = el('p', '', 'footer-brand');
+  brand.innerHTML = `${LOGO}<span>Kitchen <em>Duo</em></span>`;
+  inner.append(brand, el('p', 'Plan it together. Cook it together. Made with a lot of chili and a little code.', 'muted'));
+  foot.append(parade, inner);
+  return foot;
+}
+
+// Illustrations, scroll reveals, counting numbers, ripples and confetti for every page.
+function decorate() {
+  document.body.classList.add('is-ready');
+  if (!document.querySelector('.site-footer')) {
+    document.body.appendChild(footer());
+  }
+  placeArt();
+  stickyHeader();
+  rippleButtons();
+  watchStats();
+  for (const message of document.querySelectorAll('#cook-message, #log-message, #signup-message')) {
+    celebrateOnSuccess(message);
+  }
+  replayOnChange(document.getElementById('step'), 'step-in');
+  requestAnimationFrame(() => revealOnScroll());
 }
 
 // For pages that only make sense logged in: shows a prompt instead of the page body.
 export function askToLogIn(container, what) {
   container.textContent = '';
-  const panel = el('div', '', 'panel plan');
-  panel.append(el('h2', 'Log in first'), el('p', `Log in or create an account to ${what}.`, 'muted'));
+  const panel = el('div', '', 'panel plan login-prompt');
+  const art = el('div', '', 'prompt-art');
+  art.dataset.art = 'POT';
+  panel.append(art, el('h2', 'Log in first'), el('p', `Log in or create an account to ${what}.`, 'muted'));
   const link = el('a', 'Log in or sign up', 'button');
   link.href = `login.html?next=${encodeURIComponent(currentPage())}`;
   panel.appendChild(link);
   container.appendChild(panel);
+  placeArt(container);
 }
 
 export function weekdayShort(weekday) {

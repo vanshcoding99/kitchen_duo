@@ -9,14 +9,21 @@
 <body>
   <header class="site-header" id="site-header"></header>
   <main>
-    <h1>Community</h1>
-    <p class="lede">Points, streaks and this week's challenge, plus what everyone else has been cooking.</p>
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Cook, snap, score</p>
+        <h1>Community</h1>
+        <p class="lede">Points, streaks and this week's challenge, plus what everyone else has been cooking.</p>
+      </div>
+      <div class="page-art" data-art="TOMATO"></div>
+    </header>
 
     <div id="me" hidden>
       <div class="grid two">
-        <div class="panel"><div class="stat" id="points">0</div><div class="stat-label" id="level"></div></div>
-        <div class="panel"><div class="stat" id="streak">0</div><div class="stat-label" id="longest"></div></div>
-        <div class="panel alert">
+        <div class="panel stat-card saffron"><div class="stat-icon" data-art="TROPHY"></div><div class="stat" id="points">0</div><div class="stat-label" id="level"></div></div>
+        <div class="panel stat-card tomato"><div class="stat-icon" data-art="FLAME"></div><div class="stat" id="streak">0</div><div class="stat-label" id="longest"></div></div>
+        <div class="panel alert challenge">
+          <div class="corner-art" data-art="TROPHY"></div>
           <h3>Weekly challenge</h3>
           <p id="challenge-title"></p>
           <div class="bar"><div id="challenge-bar"></div></div>
@@ -25,7 +32,8 @@
       </div>
 
       <section class="grid two">
-        <form class="panel" id="cook-form">
+        <form class="panel has-corner" id="cook-form">
+          <div class="corner-art" data-art="CAMERA"></div>
           <h2>I cooked something</h2>
           <label for="recipe">Recipe</label>
           <select id="recipe" required></select>
@@ -62,7 +70,7 @@
     <section>
       <h2>Leaderboard</h2>
       <div class="panel">
-        <table id="board">
+        <table id="board" class="leaderboard">
           <thead><tr><th scope="col">Rank</th><th scope="col">Cook</th><th scope="col" class="number">Cooks</th><th scope="col" class="number">Points</th></tr></thead>
           <tbody></tbody>
         </table>

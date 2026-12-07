@@ -6,6 +6,8 @@ You pick a dish, say paneer butter masala. You get the recipe. You change the nu
 
 **Live backend:** https://kitchen-duo.onrender.com
 
+**GitHub repo:** https://github.com/vanshcoding99/kitchen_duo
+
 (It runs on a free server that naps when nobody visits. If the first load takes about 30 seconds, it's just waking up.)
 
 ## Why I'm building this
@@ -113,8 +115,8 @@ curl -X POST https://kitchen-duo.onrender.com/grocery-list \
 ## Run it yourself
 
 ```bash
-git clone https://github.com/vanshcoding99/kitchen-duo.git
-cd kitchen-duo
+git clone https://github.com/vanshcoding99/kitchen_duo.git
+cd kitchen_duo
 npm install
 ```
 
